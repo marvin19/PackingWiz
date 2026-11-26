@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { SectionTitle } from '@/components/ui/section-title';
 import type { Trip } from '@/domain/trip';
+import { CommittedTripManagementList } from '@/features/trips/components/committed-trip-management-list';
 import { HomeViewAllLink } from '@/features/trips/components/home-view-all-link';
-import { PastTripCard } from '@/features/trips/components/past-trip-card';
 import {
   buildViewAllPreviousTripsAccessibilityLabel,
   buildViewAllPreviousTripsLabel,
@@ -13,12 +13,14 @@ import {
 type PreviousTripsSectionProps = {
   trips: Trip[];
   onOpenTrip: (tripId: string) => void;
+  onDeleteTripPermanently: (tripId: string) => Promise<void>;
   onViewAllPrevious?: () => void;
 };
 
 export function PreviousTripsSection({
   trips,
   onOpenTrip,
+  onDeleteTripPermanently,
   onViewAllPrevious,
 }: PreviousTripsSectionProps) {
   const { visibleTrips, totalCount, hasMore } = getHomePreviousPreview(trips);
@@ -30,11 +32,11 @@ export function PreviousTripsSection({
   return (
     <View>
       <SectionTitle>Previous trips</SectionTitle>
-      <View style={styles.compactList}>
-        {visibleTrips.map((trip) => (
-          <PastTripCard key={trip.id} trip={trip} onPress={onOpenTrip} />
-        ))}
-      </View>
+      <CommittedTripManagementList
+        trips={visibleTrips}
+        onOpenTrip={onOpenTrip}
+        onDeleteTripPermanently={onDeleteTripPermanently}
+      />
 
       {hasMore && onViewAllPrevious ? (
         <HomeViewAllLink
@@ -47,9 +49,3 @@ export function PreviousTripsSection({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  compactList: {
-    gap: 10,
-  },
-});

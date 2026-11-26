@@ -28,7 +28,7 @@ import { screenPaddingHorizontal } from '@/theme/spacing';
 export function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { trips, isLoading, inProgressDraftsOrdered, deleteDraft } = useTrips();
+  const { trips, isLoading, inProgressDraftsOrdered, deleteDraft, deleteTripPermanently } = useTrips();
   const { openTrip, startCreateTrip, resumeDraftTrip } = useTripNavigation();
 
   const upcoming = listUpcomingTrips(trips);
@@ -104,6 +104,7 @@ export function HomeScreen() {
             <PreviousTripsSection
               trips={trips}
               onOpenTrip={openTrip}
+              onDeleteTripPermanently={deleteTripPermanently}
               onViewAllPrevious={() => router.push(buildTripsBrowseHref('previous'))}
             />
           </View>

@@ -3,6 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { formatRange } from '@/domain/dates';
+import {
+  formatTripIdentityAccessibilityLabel,
+  getTripSecondaryLocationLine,
+} from '@/domain/trip-identity-display';
 import { formatTripPeopleCount, getTripPackingPeopleCount } from '@/domain/packing-list-display';
 import { packingStats } from '@/domain/packing-stats';
 import type { Trip } from '@/domain/trip';
@@ -10,6 +14,7 @@ import { isUpcomingTrip } from '@/domain/trip-lifecycle';
 import { getTripName } from '@/domain/trip-name';
 import { buildTripBrowseMenuAccessibilityLabel } from '@/features/trips/components/trip-browse-menu-sheet';
 import { TripHeroImage } from '@/features/trips/components/trip-hero-image';
+import { TripIdentityLocationRow } from '@/features/trips/components/trip-identity-location-row';
 import { useTheme } from '@/hooks/use-theme';
 
 type CommittedTripManagementCardProps = {
@@ -27,6 +32,7 @@ export function CommittedTripManagementCard({
 }: CommittedTripManagementCardProps) {
   const theme = useTheme();
   const tripName = getTripName(trip);
+  const locationLine = getTripSecondaryLocationLine(trip);
   const showProgress = isUpcomingTrip(trip, referenceDate);
   const stats = packingStats(trip);
 
@@ -41,7 +47,7 @@ export function CommittedTripManagementCard({
       ]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`View ${tripName}`}
+        accessibilityLabel={`View ${formatTripIdentityAccessibilityLabel(trip)}`}
         onPress={() => onPress(trip.id)}
         style={({ pressed }) => [styles.mainPressable, pressed && styles.pressed]}>
         <View style={styles.thumbnailWrap}>
@@ -51,6 +57,14 @@ export function CommittedTripManagementCard({
           <AppText variant="bodySmall" numberOfLines={1} style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
             {tripName}
           </AppText>
+          {locationLine ? (
+            <TripIdentityLocationRow
+              locationLine={locationLine}
+              pinColor={theme.colors.mutedForeground}
+              numberOfLines={1}
+              decorativeForScreenReader
+            />
+          ) : null}
           <AppText variant="bodySmall" color="mutedForeground" numberOfLines={1}>
             {formatRange(trip.startDate, trip.endDate)} · {formatTripPeopleCount(getTripPackingPeopleCount(trip))}
           </AppText>
