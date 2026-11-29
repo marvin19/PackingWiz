@@ -7,6 +7,7 @@ import type { PackingProfile } from '@/domain/packing-profile';
 import { availableSavedPackingProfiles } from '@/domain/trip-draft-profiles';
 import type { TripDraft } from '@/domain/trip-draft';
 import { AddPackingProfileSheet } from '@/features/trip-creation/components/add-packing-profile-sheet';
+import { packingProfileListStyles } from '@/features/trip-creation/components/packing-profile-list-styles';
 import { PackingProfileRow } from '@/features/trip-creation/components/packing-profile-row';
 import { SavedPackingProfileRow } from '@/features/trip-creation/components/saved-packing-profile-row';
 import { useTheme } from '@/hooks/use-theme';
@@ -44,7 +45,7 @@ export function PackingProfilesStep({
         <AppText variant="sectionLabel" color="mutedForeground" style={styles.sectionLabel}>
           Selected
         </AppText>
-        <View style={styles.list}>
+        <View style={packingProfileListStyles.list}>
           {draft.packingProfiles.map((profile) => (
             <PackingProfileRow
               key={profile.id}
@@ -61,7 +62,7 @@ export function PackingProfilesStep({
           <AppText variant="sectionLabel" color="mutedForeground" style={styles.sectionLabel}>
             People you&apos;ve packed for before
           </AppText>
-          <View style={styles.list}>
+          <View style={packingProfileListStyles.list}>
             {availableSavedProfiles.map((profile) => (
               <SavedPackingProfileRow
                 key={profile.id}
@@ -78,9 +79,9 @@ export function PackingProfilesStep({
         accessibilityLabel="Add someone new"
         onPress={() => setAddProfileVisible(true)}
         style={({ pressed }) => [
-          styles.addTrigger,
+          packingProfileListStyles.addTrigger,
           { borderColor: theme.colors.border },
-          pressed && styles.pressed,
+          pressed && packingProfileListStyles.addTriggerPressed,
         ]}>
         <Feather name="plus" size={16} color={theme.colors.primary} />
         <AppText variant="bodySmall" color="primary" style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
@@ -118,19 +119,6 @@ const styles = StyleSheet.create({
   sectionLabel: {
     letterSpacing: 0.4,
   },
-  list: {
-    gap: 8,
-  },
-  addTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderStyle: 'dashed',
-  },
   infoBanner: {
     flexDirection: 'row',
     gap: 8,
@@ -144,8 +132,5 @@ const styles = StyleSheet.create({
   infoText: {
     flex: 1,
     lineHeight: 18,
-  },
-  pressed: {
-    opacity: 0.95,
   },
 });

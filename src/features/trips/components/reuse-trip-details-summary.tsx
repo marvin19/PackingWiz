@@ -2,9 +2,8 @@ import { Feather } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { getDestinationCountryLabel, getDestinationLabel } from '@/domain/destination';
+import { formatTripCardLocationLine } from '@/domain/destination';
 import { SummaryDetailCard } from '@/features/trip-creation/components/summary-detail-card';
-import { SummaryEditButton } from '@/features/trip-creation/components/summary-edit-button';
 import { getAccommodationIcon, getBagIcon } from '@/features/trip-creation/utils/catalog-icons';
 import {
   getBagsSummaryLabel,
@@ -15,6 +14,7 @@ import type { ReuseTripFormState } from '@/features/trips/utils/reuse-trip-view-
 import type { ReuseTripSection } from '@/features/trips/utils/reuse-trip-navigation';
 import { getTripContextIcon } from '@/features/trips/utils/trip-context-icon';
 import { useTheme } from '@/hooks/use-theme';
+import { spacing } from '@/theme/spacing';
 
 type ReuseTripDetailsSummaryProps = {
   form: ReuseTripFormState;
@@ -26,31 +26,19 @@ export function ReuseTripDetailsSummary({ form, onEditSection }: ReuseTripDetail
   const tripContextIcon = getTripContextIcon(form.tripContext[0]);
   const accommodationIcon = getAccommodationIcon(form.accommodation);
   const packingInIcon = getBagIcon('carryon');
-  const destinationLabel = getDestinationLabel(form.destination);
-  const countryLabel = getDestinationCountryLabel(form.destination);
+  const destinationLine = formatTripCardLocationLine(form.destination);
 
   return (
-    <View style={styles.stack}>
-      <View style={styles.destinationRow}>
-        <View style={styles.destinationCopy}>
-          <AppText variant="bodySmall" color="mutedForeground" style={styles.fieldLabel}>
-            Destination
-          </AppText>
-          <AppText variant="bodySmall" style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
-            {destinationLabel || 'Add destination'}
-          </AppText>
-          {countryLabel ? (
-            <AppText variant="caption" color="mutedForeground">
-              {countryLabel}
-            </AppText>
-          ) : null}
-        </View>
-        <SummaryEditButton
-          accessibilityLabel="Edit destination"
-          onPress={() => onEditSection('destination')}
-          compact
-        />
-      </View>
+    <View style={styles.factsStack}>
+      <SummaryDetailCard
+        icon={<Feather name="map-pin" size={16} color={theme.colors.primary} />}
+        title="Destination"
+        editAccessibilityLabel="Edit destination"
+        onEdit={() => onEditSection('destination')}>
+        <AppText variant="bodySmall" color="mutedForeground" style={styles.factValue}>
+          {destinationLine || 'Add destination'}
+        </AppText>
+      </SummaryDetailCard>
 
       <SummaryDetailCard
         icon={<Feather name={tripContextIcon} size={16} color={theme.colors.primary} />}
@@ -102,24 +90,9 @@ export function ReuseTripDetailsSummary({ form, onEditSection }: ReuseTripDetail
 }
 
 const styles = StyleSheet.create({
-  stack: {
+  factsStack: {
     gap: 0,
-  },
-  destinationRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    marginBottom: 8,
-  },
-  destinationCopy: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  fieldLabel: {
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-    fontFamily: 'Inter_600SemiBold',
+    marginBottom: spacing.lg,
   },
   factValue: {
     lineHeight: 20,

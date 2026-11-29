@@ -15,7 +15,7 @@ import { ScreenHeader } from '@/components/navigation/screen-header';
 import { AppScreen } from '@/components/ui/app-screen';
 import { AppText } from '@/components/ui/app-text';
 import { AppTextInput, Field } from '@/components/ui/field';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { WizardFooter } from '@/features/trip-creation/components/wizard-footer';
 import { BAG_TYPES } from '@/domain/catalog';
 import type { Bag, BagType } from '@/domain/bag';
 import {
@@ -323,9 +323,7 @@ export function ReuseTripSectionScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <PrimaryButton label="Done" onPress={handleDone} />
-      </View>
+      <WizardFooter label="Done" disabled={false} onPress={handleDone} />
     </AppScreen>
   );
 }
@@ -349,13 +347,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: screenPaddingHorizontal,
     paddingTop: 12,
-  },
-  footer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#E5E6E0',
-    paddingHorizontal: screenPaddingHorizontal,
-    paddingTop: 12,
-    backgroundColor: '#F9F8F5',
   },
   destinationEditor: {
     gap: 20,

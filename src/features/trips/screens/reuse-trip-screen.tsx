@@ -14,6 +14,7 @@ import { AppScreen } from '@/components/ui/app-screen';
 import { AppText } from '@/components/ui/app-text';
 import { DateField } from '@/components/ui/date-field';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { WizardFooter } from '@/features/trip-creation/components/wizard-footer';
 import { SectionTitle } from '@/components/ui/section-title';
 import { startOfLocalCalendarDay } from '@/domain/new-trip-date-validation';
 import { ReuseAddTravellerSheet } from '@/features/trips/components/reuse-add-traveller-sheet';
@@ -45,7 +46,6 @@ import {
 import { useProfile } from '@/hooks/use-profile';
 import { useTrips } from '@/hooks/use-trips';
 import { useReuseTripSession } from '@/providers/reuse-trip-session-provider';
-import { useTheme } from '@/hooks/use-theme';
 import { goBackOrReplace } from '@/lib/safe-navigation';
 import { screenPaddingHorizontal, spacing } from '@/theme/spacing';
 
@@ -63,7 +63,6 @@ export function ReuseTripScreen() {
   const { trips, reuseTrip, repositoryError, beginTripPackEntry } = useTrips();
   const { savedPackingProfiles } = useProfile();
   const { ensureForm, updateForm, clearForm } = useReuseTripSession();
-  const theme = useTheme();
 
   const [submitting, setSubmitting] = useState(false);
   const [addPersonVisible, setAddPersonVisible] = useState(false);
@@ -216,7 +215,7 @@ export function ReuseTripScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <ReuseTripSourceSummaryCard summary={sourceSummary} />
+          <ReuseTripSourceSummaryCard sourceTrip={sourceTrip} summary={sourceSummary} />
 
           <View style={styles.section}>
             <SectionTitle>Dates</SectionTitle>
@@ -242,6 +241,9 @@ export function ReuseTripScreen() {
 
           <View style={styles.section}>
             <SectionTitle>Packing for</SectionTitle>
+            <AppText variant="bodySmall" color="mutedForeground" style={styles.lead}>
+              PackingWiz will create a packing list for each person you include.
+            </AppText>
             <ReuseTravellerSelection
               rows={travellerRows}
               error={validation.travellerError}
@@ -255,10 +257,17 @@ export function ReuseTripScreen() {
               }
               onAddPerson={() => setAddPersonVisible(true)}
             />
-            <ReuseNewTravellerList
-              rows={newTravellerRows}
-              onRemove={(entryId) => patchForm(removeReuseNewTraveller(form, entryId))}
-            />
+            {newTravellerRows.length > 0 ? (
+              <View style={styles.newTravellerSection}>
+                <AppText variant="sectionLabel" color="mutedForeground" style={styles.newTravellerLabel}>
+                  New for this trip
+                </AppText>
+                <ReuseNewTravellerList
+                  rows={newTravellerRows}
+                  onRemove={(entryId) => patchForm(removeReuseNewTraveller(form, entryId))}
+                />
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.section}>
@@ -286,21 +295,11 @@ export function ReuseTripScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <View
-        style={[
-          styles.footer,
-          {
-            paddingBottom: Math.max(insets.bottom, 16),
-            borderTopColor: theme.colors.border,
-            backgroundColor: theme.colors.background,
-          },
-        ]}>
-        <PrimaryButton
-          label={submitting ? 'Creating trip…' : REUSE_TRIP_CTA_LABEL}
-          onPress={handleSubmit}
-          disabled={!validation.canSubmit || submitting}
-        />
-      </View>
+      <WizardFooter
+        label={submitting ? 'Creating trip…' : REUSE_TRIP_CTA_LABEL}
+        disabled={!validation.canSubmit || submitting}
+        onPress={handleSubmit}
+      />
 
       <ReuseAddTravellerSheet
         visible={addPersonVisible}
@@ -343,6 +342,17 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.sm,
   },
+  lead: {
+    lineHeight: 20,
+    marginBottom: 4,
+  },
+  newTravellerSection: {
+    gap: 8,
+    marginTop: 4,
+  },
+  newTravellerLabel: {
+    letterSpacing: 0.4,
+  },
   dateRow: {
     flexDirection: 'row',
     gap: 12,
@@ -352,10 +362,5 @@ const styles = StyleSheet.create({
   },
   inlineError: {
     lineHeight: 20,
-  },
-  footer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: screenPaddingHorizontal,
-    paddingTop: 12,
   },
 });
