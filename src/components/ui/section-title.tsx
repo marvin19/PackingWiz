@@ -8,7 +8,11 @@ type SectionTitleProps = {
 
 export function SectionTitle({ children }: SectionTitleProps) {
   return (
-    <AppText variant="sectionLabel" color="mutedForeground" style={styles.title}>
+    <AppText
+      accessibilityRole="header"
+      variant="sectionLabel"
+      color="mutedForeground"
+      style={styles.title}>
       {children}
     </AppText>
   );

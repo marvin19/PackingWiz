@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import type { Trip } from '@/domain/trip';
 import { CommittedTripManagementCard } from '@/features/trips/components/committed-trip-management-card';
 import { DeleteTripPermanentlyConfirmSheet } from '@/features/trips/components/delete-trip-permanently-confirm-sheet';
@@ -56,16 +57,17 @@ export function CommittedTripManagementList({
 
   return (
     <>
-      <View style={styles.list}>
+      <AccessibleList style={styles.list}>
         {trips.map((trip) => (
-          <CommittedTripManagementCard
-            key={trip.id}
-            trip={trip}
-            onPress={onOpenTrip}
-            onOpenMenu={setMenuTripId}
-          />
+          <AccessibleListItem key={trip.id}>
+            <CommittedTripManagementCard
+              trip={trip}
+              onPress={onOpenTrip}
+              onOpenMenu={setMenuTripId}
+            />
+          </AccessibleListItem>
         ))}
-      </View>
+      </AccessibleList>
 
       <TripBrowseMenuSheet
         visible={menuTripId !== null}

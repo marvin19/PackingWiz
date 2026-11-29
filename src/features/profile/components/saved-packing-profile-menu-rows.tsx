@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import { AppText } from '@/components/ui/app-text';
 import { SettingsCard, SettingsDivider } from '@/components/ui/settings/settings-card';
 import { SettingsLinkRow } from '@/components/ui/settings/settings-link-row';
@@ -32,20 +33,26 @@ export function SavedPackingProfileMenuRows({ profiles }: SavedPackingProfileMen
 
   return (
     <SettingsCard>
-      {reusableProfiles.map((profile, index) => {
-        const subtitle = formatPackingListProfileSubtitle(profile);
+      <AccessibleList>
+        {reusableProfiles.map((profile, index) => {
+          const subtitle = formatPackingListProfileSubtitle(profile);
 
-        return (
-          <View key={profile.id}>
-            {index > 0 ? <SettingsDivider /> : null}
-            <SettingsLinkRow
-              icon={<Feather name="user" size={16} color={theme.colors.accentForeground} />}
-              label={profile.name}
-              hint={subtitle ?? undefined}
-            />
-          </View>
-        );
-      })}
+          return (
+            <AccessibleListItem key={profile.id}>
+              {index > 0 ? (
+                <View importantForAccessibility="no" accessibilityElementsHidden>
+                  <SettingsDivider />
+                </View>
+              ) : null}
+              <SettingsLinkRow
+                icon={<Feather name="user" size={16} color={theme.colors.accentForeground} />}
+                label={profile.name}
+                hint={subtitle ?? undefined}
+              />
+            </AccessibleListItem>
+          );
+        })}
+      </AccessibleList>
     </SettingsCard>
   );
 }

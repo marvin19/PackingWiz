@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandMark } from '@/components/brand/brand-mark';
 import { AppScreen } from '@/components/ui/app-screen';
 import { AppText } from '@/components/ui/app-text';
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import { SectionTitle } from '@/components/ui/section-title';
 import { listPreviousTrips, listUpcomingTrips } from '@/domain/trip-selectors';
 import { ContinuePlanningSection } from '@/features/trips/components/continue-planning-section';
@@ -91,11 +92,13 @@ export function HomeScreen() {
           {upcoming.length === 0 ? (
             <TripsEmptyState message="No upcoming trips yet. Plan your next adventure above." />
           ) : (
-            <View style={styles.cardList}>
+            <AccessibleList style={styles.cardList}>
               {upcoming.map((trip) => (
-                <UpcomingTripCard key={trip.id} trip={trip} onPress={openTrip} />
+                <AccessibleListItem key={trip.id}>
+                  <UpcomingTripCard trip={trip} onPress={openTrip} />
+                </AccessibleListItem>
               ))}
-            </View>
+            </AccessibleList>
           )}
         </View>
 

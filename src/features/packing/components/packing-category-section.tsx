@@ -136,7 +136,7 @@ export function PackingCategorySection({
         onToggleCollapsed={onToggleCollapsed}
       />
 
-      {!collapsed ? (
+      {!collapsed && items.length > 0 ? (
         <PackingCategoryItemList
           category={category}
           items={items}

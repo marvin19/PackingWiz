@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import type { PackingCategory, PackingItem } from '@/domain/packing-item';
 import type { Traveler } from '@/domain/traveler';
 import {
@@ -35,7 +36,7 @@ export function PackingCategoryItemList({
   const isImportant = category === 'Important';
 
   return (
-    <View
+    <AccessibleList
       style={[
         styles.container,
         {
@@ -44,7 +45,7 @@ export function PackingCategoryItemList({
         },
       ]}>
       {items.map((item, index) => (
-        <View key={item.id}>
+        <AccessibleListItem key={item.id}>
           <PackingItemRow
             item={item}
             travelers={travelers}
@@ -55,6 +56,8 @@ export function PackingCategoryItemList({
           />
           {index < items.length - 1 ? (
             <View
+              importantForAccessibility="no"
+              accessibilityElementsHidden
               style={[
                 styles.divider,
                 {
@@ -65,9 +68,9 @@ export function PackingCategoryItemList({
               ]}
             />
           ) : null}
-        </View>
+        </AccessibleListItem>
       ))}
-    </View>
+    </AccessibleList>
   );
 }
 
