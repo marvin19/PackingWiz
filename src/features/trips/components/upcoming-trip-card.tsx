@@ -12,6 +12,7 @@ import { packingStats } from '@/domain/packing-stats';
 import type { Trip } from '@/domain/trip';
 import { getTripName } from '@/domain/trip-name';
 import { TripHeroImage } from '@/features/trips/components/trip-hero-image';
+import { buildUpcomingTripCardAccessibilityLabel } from '@/features/trips/utils/trip-card-accessibility';
 import { getTripContextIcon } from '@/features/trips/utils/trip-context-icon';
 import { useTheme } from '@/hooks/use-theme';
 import { cardShadow } from '@/theme/shadows';
@@ -36,7 +37,7 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Open ${tripName} packing list`}
+      accessibilityLabel={buildUpcomingTripCardAccessibilityLabel(trip)}
       onPress={() => onPress(trip.id)}
       style={({ pressed }) => [
         styles.card,
@@ -47,7 +48,10 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
         },
         pressed && styles.pressed,
       ]}>
-      <View style={styles.heroWrap}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.heroWrap}>
         <TripHeroImage trip={trip} />
         <View
           style={[
@@ -80,7 +84,10 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
         </View>
       </View>
 
-      <View style={styles.body}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.body}>
         <View style={styles.metaRow}>
           <View style={styles.metaZone}>
             <AppText
@@ -116,7 +123,7 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
               {stats.packed} / {stats.total} packed
             </AppText>
           </View>
-          <ProgressBar value={stats.pct} accessibilityLabel={`${tripName} packing progress`} />
+          <ProgressBar value={stats.pct} decorativeForScreenReader />
         </View>
       </View>
     </Pressable>

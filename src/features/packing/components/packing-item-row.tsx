@@ -26,12 +26,42 @@ type PackingItemRowProps = {
   onOpenSettings: (itemId: string) => void;
 };
 
-function buildReadOnlyStatusLabel(item: PackingItem, checkboxIntent: PackingCheckboxIntent): string {
-  if (checkboxIntent === 'purchased') {
-    return `${item.name}, to buy`;
+function buildReadOnlyPackingItemAccessibilityLabel(
+  item: PackingItem,
+  travelers: Traveler[],
+  checkboxIntent: PackingCheckboxIntent,
+): string {
+  const segments = [item.name];
+
+  if (item.quantity > 1) {
+    segments.push(`quantity ${item.quantity}`);
   }
 
-  return item.packed ? `${item.name}, packed` : `${item.name}, not packed`;
+  if (checkboxIntent === 'purchased') {
+    segments.push('to buy');
+  } else {
+    segments.push(item.packed ? 'packed' : 'not packed');
+  }
+
+  if (item.source === 'important') {
+    segments.push('important');
+  }
+
+  if (item.needToBuy && checkboxIntent !== 'purchased') {
+    segments.push('buy');
+  }
+
+  const assigned = travelers.find((traveler) => traveler.id === item.assignedTo);
+  if (assigned) {
+    segments.push(`for ${assigned.name}`);
+  }
+
+  const personalNote = item.note?.trim();
+  if (personalNote) {
+    segments.push(`note, ${personalNote}`);
+  }
+
+  return segments.join(', ');
 }
 
 export function PackingItemRow({
@@ -54,7 +84,11 @@ export function PackingItemRow({
     : item.packed
       ? `Mark ${item.name} as not packed`
       : `Mark ${item.name} as packed`;
-  const readOnlyStatusLabel = buildReadOnlyStatusLabel(item, checkboxIntent);
+  const readOnlyAccessibilityLabel = buildReadOnlyPackingItemAccessibilityLabel(
+    item,
+    travelers,
+    checkboxIntent,
+  );
   const historicalTitleColor =
     readOnly || item.packed ? theme.colors.mutedForeground : theme.colors.foreground;
   const personalNote = item.note?.trim();
@@ -66,9 +100,9 @@ export function PackingItemRow({
 
   const statusIndicator = (
     <View
-      accessible={readOnly}
-      accessibilityRole={readOnly ? 'text' : undefined}
-      accessibilityLabel={readOnly ? readOnlyStatusLabel : undefined}
+      accessible={false}
+      importantForAccessibility="no"
+      accessibilityElementsHidden={readOnly ? true : undefined}
       style={[
         styles.checkButton,
         !hasSecondaryContent && styles.checkButtonSingleLine,
@@ -95,7 +129,11 @@ export function PackingItemRow({
       : null;
 
   return (
-    <View style={[styles.row, rowSurfaceStyle]}>
+    <View
+      style={[styles.row, rowSurfaceStyle]}
+      accessible={readOnly}
+      accessibilityRole={readOnly ? 'text' : undefined}
+      accessibilityLabel={readOnly ? readOnlyAccessibilityLabel : undefined}>
       <View
         style={[
           styles.mainRow,
@@ -132,7 +170,11 @@ export function PackingItemRow({
           </Pressable>
         )}
 
-        <View style={styles.nameBlock} importantForAccessibility={readOnly ? 'no-hide-descendants' : 'auto'}>
+        <View
+          style={styles.nameBlock}
+          accessible={false}
+          importantForAccessibility={readOnly ? 'no' : 'auto'}
+          accessibilityElementsHidden={readOnly ? true : undefined}>
           <AppText
             variant="bodySmall"
             style={[

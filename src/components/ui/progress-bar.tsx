@@ -6,21 +6,29 @@ type ProgressBarProps = {
   value: number;
   trackHeight?: number;
   accessibilityLabel?: string;
+  /** When true, progress is announced by a parent (e.g. trip card) — avoid duplicate stops. */
+  decorativeForScreenReader?: boolean;
 };
 
 export function ProgressBar({
   value,
   trackHeight = 8,
   accessibilityLabel = 'Packing progress',
+  decorativeForScreenReader = false,
 }: ProgressBarProps) {
   const theme = useTheme();
   const clamped = Math.min(100, Math.max(0, value));
 
   return (
     <View
-      accessibilityRole="progressbar"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped) }}
+      accessible={decorativeForScreenReader ? false : undefined}
+      accessibilityElementsHidden={decorativeForScreenReader ? true : undefined}
+      importantForAccessibility={decorativeForScreenReader ? 'no-hide-descendants' : undefined}
+      accessibilityRole={decorativeForScreenReader ? undefined : 'progressbar'}
+      accessibilityLabel={decorativeForScreenReader ? undefined : accessibilityLabel}
+      accessibilityValue={
+        decorativeForScreenReader ? undefined : { min: 0, max: 100, now: Math.round(clamped) }
+      }
       style={[
         styles.track,
         {

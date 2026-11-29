@@ -3,16 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { formatRange } from '@/domain/dates';
-import {
-  formatTripIdentityAccessibilityLabel,
-  getTripSecondaryLocationLine,
-} from '@/domain/trip-identity-display';
+import { getTripSecondaryLocationLine } from '@/domain/trip-identity-display';
 import { formatTripPeopleCount, getTripPackingPeopleCount } from '@/domain/packing-list-display';
 import { packingStats } from '@/domain/packing-stats';
 import type { Trip } from '@/domain/trip';
 import { isUpcomingTrip } from '@/domain/trip-lifecycle';
 import { getTripName } from '@/domain/trip-name';
 import { buildTripBrowseMenuAccessibilityLabel } from '@/features/trips/components/trip-browse-menu-sheet';
+import { buildCommittedTripManagementCardAccessibilityLabel } from '@/features/trips/utils/trip-card-accessibility';
 import { TripHeroImage } from '@/features/trips/components/trip-hero-image';
 import { TripIdentityLocationRow } from '@/features/trips/components/trip-identity-location-row';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,9 +45,13 @@ export function CommittedTripManagementCard({
       ]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`View ${formatTripIdentityAccessibilityLabel(trip)}`}
+        accessibilityLabel={buildCommittedTripManagementCardAccessibilityLabel(trip, showProgress)}
         onPress={() => onPress(trip.id)}
         style={({ pressed }) => [styles.mainPressable, pressed && styles.pressed]}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={styles.mainContent}>
         <View style={styles.thumbnailWrap}>
           <TripHeroImage trip={trip} height={56} compact />
         </View>
@@ -74,7 +76,13 @@ export function CommittedTripManagementCard({
             </AppText>
           ) : null}
         </View>
-        <Feather name="chevron-right" size={16} color={theme.colors.mutedForeground} />
+        <Feather
+          name="chevron-right"
+          size={16}
+          color={theme.colors.mutedForeground}
+          accessibilityElementsHidden
+        />
+        </View>
       </Pressable>
 
       <Pressable
@@ -105,13 +113,16 @@ const styles = StyleSheet.create({
   },
   mainPressable: {
     flex: 1,
+    minHeight: 44,
+  },
+  mainContent: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingLeft: 10,
     paddingRight: 8,
     paddingVertical: 10,
-    minHeight: 44,
   },
   pressed: {
     opacity: 0.95,

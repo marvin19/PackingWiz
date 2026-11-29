@@ -48,10 +48,8 @@ describe('PackingItemRow read-only (PW-004E-B)', () => {
     );
     expect(checkboxNodes).toHaveLength(0);
 
-    const statusNode = tree!.root.findAll(
-      (node) => node.props.accessibilityLabel === 'Rain jacket, packed',
-    );
-    expect(statusNode.length).toBeGreaterThan(0);
+    const row = tree!.root.find((node) => node.props.accessibilityLabel === 'Rain jacket, packed');
+    expect(row).toBeTruthy();
 
     const settingsNodes = tree!.root.findAll(
       (node) =>
@@ -110,6 +108,58 @@ describe('PackingItemRow read-only (PW-004E-B)', () => {
       (node) => node.props.accessibilityRole === 'checkbox',
     );
     expect(checkboxNodes.length).toBeGreaterThan(0);
+  });
+
+  it('announces quantity, badges, traveller and note on read-only rows', async () => {
+    let tree: TestRenderer.ReactTestRenderer;
+
+    await act(async () => {
+      tree = TestRenderer.create(
+        <PackingItemRow
+          item={{
+            ...baseItem,
+            packed: false,
+            quantity: 2,
+            source: 'important',
+            needToBuy: true,
+            note: ' Waterproof ',
+            assignedTo: 't-anna',
+          }}
+          travelers={[{ id: 't-anna', name: 'Anna', role: 'Adult' }]}
+          checkboxIntent="packed"
+          readOnly
+          onCheckboxPress={jest.fn()}
+          onOpenSettings={jest.fn()}
+        />,
+      );
+    });
+
+    const row = tree!.root.findByProps({
+      accessibilityLabel:
+        'Rain jacket, quantity 2, not packed, important, buy, for Anna, note, Waterproof',
+    });
+    expect(row.props.accessibilityRole).toBe('text');
+  });
+
+  it('uses shopping semantics on read-only purchased rows', async () => {
+    let tree: TestRenderer.ReactTestRenderer;
+
+    await act(async () => {
+      tree = TestRenderer.create(
+        <PackingItemRow
+          item={{ ...baseItem, packed: false, needToBuy: true }}
+          travelers={[]}
+          checkboxIntent="purchased"
+          readOnly
+          onCheckboxPress={jest.fn()}
+          onOpenSettings={jest.fn()}
+        />,
+      );
+    });
+
+    expect(
+      tree!.root.findByProps({ accessibilityLabel: 'Rain jacket, to buy' }).props.accessibilityRole,
+    ).toBe('text');
   });
 });
 

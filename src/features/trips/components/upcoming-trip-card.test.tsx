@@ -65,4 +65,33 @@ describe('UpcomingTripCard', () => {
     expect(tree!.root.findByProps({ children: 'Sommerferie 2027' })).toBeTruthy();
     expect(tree!.root.findByProps({ children: 'Madrid' })).toBeTruthy();
   });
+
+  it('exposes one primary action with full trip metadata and hides nested progress semantics', () => {
+    const onPress = jest.fn();
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <UpcomingTripCard trip={createTripForCard()} onPress={onPress} />,
+      );
+    });
+
+    const cardButton = tree!.root.find(
+      (node) =>
+        node.props.accessibilityRole === 'button' &&
+        typeof node.props.accessibilityLabel === 'string' &&
+        node.props.accessibilityLabel.startsWith('Open packing list'),
+    );
+    expect(cardButton).toBeTruthy();
+    expect(cardButton!.props.accessibilityLabel).toContain('Sommerferie 2027, Madrid');
+    expect(cardButton!.props.accessibilityLabel).toContain('packed');
+
+    const progressBars = tree!.root.findAll((node) => node.props.accessibilityRole === 'progressbar');
+    expect(progressBars).toHaveLength(0);
+
+    act(() => {
+      cardButton!.props.onPress();
+    });
+    expect(onPress).toHaveBeenCalledWith('trip-card-test');
+  });
 });

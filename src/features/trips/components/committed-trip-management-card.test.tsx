@@ -71,9 +71,14 @@ describe('CommittedTripManagementCard', () => {
 
     expect(tree!.root.findByProps({ children: 'Skiferie' })).toBeTruthy();
     expect(tree!.root.findByProps({ children: 'Chamonix, France' })).toBeTruthy();
-    expect(
-      tree!.root.findByProps({ accessibilityLabel: 'View Skiferie, Chamonix, France' }),
-    ).toBeTruthy();
+    const mainButton = tree!.root.find(
+      (node) =>
+        typeof node.props.accessibilityLabel === 'string' &&
+        node.props.accessibilityLabel.startsWith('View trip, Skiferie, Chamonix, France'),
+    );
+    expect(mainButton).toBeTruthy();
+    expect(mainButton!.props.accessibilityLabel).toContain('Jan 1');
+    expect(mainButton!.props.accessibilityLabel).toContain('1 person');
   });
 
   it('shows country-only subtitle when the title matches the place name', () => {
@@ -126,7 +131,12 @@ describe('CommittedTripManagementCard', () => {
       (node) => node.props.locationLine === 'Chamonix, France' || node.props.locationLine === 'France',
     );
     expect(locationRows).toHaveLength(0);
-    expect(tree!.root.findByProps({ accessibilityLabel: 'View Chamonix, France' })).toBeTruthy();
+    const mainButton = tree!.root.find(
+      (node) =>
+        typeof node.props.accessibilityLabel === 'string' &&
+        node.props.accessibilityLabel.startsWith('View trip, Chamonix, France'),
+    );
+    expect(mainButton).toBeTruthy();
   });
 
   it('keeps card open and overflow menu as separate press targets', () => {
@@ -145,7 +155,11 @@ describe('CommittedTripManagementCard', () => {
       );
     });
 
-    const mainButton = tree!.root.findByProps({ accessibilityLabel: 'View Skiferie, Chamonix, France' });
+    const mainButton = tree!.root.find(
+      (node) =>
+        typeof node.props.accessibilityLabel === 'string' &&
+        node.props.accessibilityLabel.startsWith('View trip, Skiferie, Chamonix, France'),
+    )!;
     const menuButton = tree!.root.findByProps({ accessibilityLabel: 'Trip options for Skiferie' });
 
     act(() => {
