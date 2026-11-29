@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { hitSlopToMinTouchTarget } from '@/lib/compact-touch-target';
+import { SCREEN_HEADING_LEVEL, headingAccessibilityProps } from '@/lib/heading-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
@@ -52,7 +53,11 @@ export function ScreenHeader({
         <View style={styles.backPlaceholder} />
       )}
 
-      <AppText variant="bodySemiBold" style={styles.title} numberOfLines={1}>
+      <AppText
+        {...headingAccessibilityProps(SCREEN_HEADING_LEVEL)}
+        variant="bodySemiBold"
+        style={styles.title}
+        numberOfLines={1}>
         {title}
       </AppText>
 

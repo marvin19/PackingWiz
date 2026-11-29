@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
+import { actionButtonAccessibilityProps } from '@/lib/navigation-accessibility';
 
 type SettingsLinkRowProps = {
   icon: ReactNode;
@@ -58,7 +59,7 @@ export function SettingsLinkRow({
 
   return (
     <Pressable
-      accessibilityRole="button"
+      {...actionButtonAccessibilityProps()}
       accessibilityLabel={hint ? `${label}, ${hint}` : label}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>

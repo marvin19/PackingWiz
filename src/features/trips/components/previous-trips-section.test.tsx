@@ -75,6 +75,7 @@ describe('PreviousTripsSection', () => {
           onOpenTrip={jest.fn()}
           onDeleteTripPermanently={jest.fn(async () => {})}
           onViewAllPrevious={jest.fn()}
+          viewAllPreviousHref="/trip/browse?filter=previous"
         />,
       );
     });

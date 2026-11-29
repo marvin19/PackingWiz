@@ -24,6 +24,7 @@ import { buildTripsBrowseHref } from '@/features/trips/utils/trips-browse-naviga
 import { useTripNavigation } from '@/hooks/use-trip-navigation';
 import { useTrips } from '@/hooks/use-trips';
 import { getTimeBasedGreeting, mockUserProfile } from '@/mocks/user-profile';
+import { SCREEN_HEADING_LEVEL, headingAccessibilityProps } from '@/lib/heading-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 export function HomeScreen() {
@@ -60,7 +61,9 @@ export function HomeScreen() {
             <AppText variant="bodySmall" color="mutedForeground">
               {getTimeBasedGreeting()}, {mockUserProfile.firstName}
             </AppText>
-            <AppText variant="subheading">Where to next?</AppText>
+            <AppText {...headingAccessibilityProps(SCREEN_HEADING_LEVEL)} variant="subheading">
+              Where to next?
+            </AppText>
           </View>
         </View>
       </View>
@@ -79,6 +82,7 @@ export function HomeScreen() {
             drafts={inProgressDraftsOrdered}
             onResumeDraft={resumeDraftTrip}
             onDeleteDraft={deleteDraft}
+            viewAllDraftsHref={buildTripsBrowseHref('drafts')}
             onViewAllDrafts={() => router.push(buildTripsBrowseHref('drafts'))}
           />
         ) : null}
@@ -108,6 +112,7 @@ export function HomeScreen() {
               trips={trips}
               onOpenTrip={openTrip}
               onDeleteTripPermanently={deleteTripPermanently}
+              viewAllPreviousHref={buildTripsBrowseHref('previous')}
               onViewAllPrevious={() => router.push(buildTripsBrowseHref('previous'))}
             />
           </View>
@@ -117,6 +122,7 @@ export function HomeScreen() {
           <HomeViewAllLink
             label={MANAGE_ALL_TRIPS_LABEL}
             accessibilityLabel={MANAGE_ALL_TRIPS_ACCESSIBILITY_LABEL}
+            href={buildTripsBrowseHref('all')}
             onPress={() => router.push(buildTripsBrowseHref('all'))}
           />
         </View>

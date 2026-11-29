@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { View } from 'react-native';
 
 import { SectionTitle } from '@/components/ui/section-title';
@@ -15,6 +16,7 @@ type ContinuePlanningSectionProps = {
   onResumeDraft: (draftId: string) => void;
   onDeleteDraft: (draftId: string) => void;
   onViewAllDrafts?: () => void;
+  viewAllDraftsHref?: Href;
 };
 
 export function ContinuePlanningSection({
@@ -22,6 +24,7 @@ export function ContinuePlanningSection({
   onResumeDraft,
   onDeleteDraft,
   onViewAllDrafts,
+  viewAllDraftsHref,
 }: ContinuePlanningSectionProps) {
   const { visibleDrafts, totalCount, hasMore } = getHomeDraftPreview(drafts);
 
@@ -38,11 +41,12 @@ export function ContinuePlanningSection({
         onDeleteDraft={onDeleteDraft}
       />
 
-      {hasMore && onViewAllDrafts ? (
+      {hasMore && onViewAllDrafts && viewAllDraftsHref ? (
         <HomeViewAllLink
           contextual
           label={buildViewAllDraftsLabel(totalCount)}
           accessibilityLabel={buildViewAllDraftsAccessibilityLabel(totalCount)}
+          href={viewAllDraftsHref}
           onPress={onViewAllDrafts}
         />
       ) : null}

@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { View } from 'react-native';
 
 import { SectionTitle } from '@/components/ui/section-title';
@@ -15,6 +16,7 @@ type PreviousTripsSectionProps = {
   onOpenTrip: (tripId: string) => void;
   onDeleteTripPermanently: (tripId: string) => Promise<void>;
   onViewAllPrevious?: () => void;
+  viewAllPreviousHref?: Href;
 };
 
 export function PreviousTripsSection({
@@ -22,6 +24,7 @@ export function PreviousTripsSection({
   onOpenTrip,
   onDeleteTripPermanently,
   onViewAllPrevious,
+  viewAllPreviousHref,
 }: PreviousTripsSectionProps) {
   const { visibleTrips, totalCount, hasMore } = getHomePreviousPreview(trips);
 
@@ -38,11 +41,12 @@ export function PreviousTripsSection({
         onDeleteTripPermanently={onDeleteTripPermanently}
       />
 
-      {hasMore && onViewAllPrevious ? (
+      {hasMore && onViewAllPrevious && viewAllPreviousHref ? (
         <HomeViewAllLink
           contextual
           label={buildViewAllPreviousTripsLabel(totalCount)}
           accessibilityLabel={buildViewAllPreviousTripsAccessibilityLabel(totalCount)}
+          href={viewAllPreviousHref}
           onPress={onViewAllPrevious}
         />
       ) : null}
