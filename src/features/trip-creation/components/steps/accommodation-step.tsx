@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { OptionCard } from '@/components/ui/option-card';
 import { RadioRow } from '@/components/ui/radio-row';
 import { AppText } from '@/components/ui/app-text';
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
+import { choiceGroupAccessibilityProps } from '@/lib/form-accessibility';
 import { ACCOMMODATIONS, LAUNDRY_OPTIONS } from '@/domain/catalog';
 import type { AccommodationId, LaundryOption } from '@/domain/trip';
 import type { TripDraft } from '@/domain/trip-draft';
@@ -26,10 +28,17 @@ export function AccommodationStep({
   return (
     <View style={styles.container}>
       <View>
-        <AppText variant="bodySmall" style={styles.sectionLabel}>
+        <AppText
+          variant="bodySmall"
+          style={styles.sectionLabel}
+          accessibilityRole="header"
+          nativeID="accommodation-group-label">
           Accommodation
         </AppText>
-        <View style={styles.grid}>
+        <View
+          style={styles.grid}
+          {...choiceGroupAccessibilityProps('Accommodation')}
+          accessibilityLabelledBy="accommodation-group-label">
           {ACCOMMODATIONS.map((accommodation) => (
             <OptionCard
               key={accommodation.id}
@@ -46,23 +55,31 @@ export function AccommodationStep({
       <View>
         <View style={styles.laundryHeading}>
           <Feather name="droplet" size={16} color={theme.colors.primary} />
-          <AppText variant="bodySmall" style={styles.sectionLabel}>
+          <AppText
+            variant="bodySmall"
+            style={styles.sectionLabel}
+            accessibilityRole="header"
+            nativeID="laundry-group-label">
             Will you be able to wash clothes?
           </AppText>
         </View>
         <AppText variant="caption" color="mutedForeground" style={styles.laundryHint}>
           We use this to decide how much clothing you really need.
         </AppText>
-        <View style={styles.radioList}>
+        <AccessibleList
+          style={styles.radioList}
+          {...choiceGroupAccessibilityProps('Laundry options')}
+          accessibilityLabelledBy="laundry-group-label">
           {LAUNDRY_OPTIONS.map((option) => (
-            <RadioRow
-              key={option.id}
-              label={option.label}
-              selected={draft.laundry === option.id}
-              onPress={() => onSelectLaundry(option.id)}
-            />
+            <AccessibleListItem key={option.id}>
+              <RadioRow
+                label={option.label}
+                selected={draft.laundry === option.id}
+                onPress={() => onSelectLaundry(option.id)}
+              />
+            </AccessibleListItem>
           ))}
-        </View>
+        </AccessibleList>
       </View>
     </View>
   );

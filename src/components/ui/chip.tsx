@@ -15,9 +15,9 @@ export function Chip({ label, selected, onPress }: ChipProps) {
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole="checkbox"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
@@ -32,6 +32,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
       ) : null}
       <AppText
         variant="bodySmall"
+        importantForAccessibility="no"
         style={{
           color: selected ? theme.colors.primaryForeground : theme.colors.foreground,
           fontFamily: theme.fontFamilies.sansMedium,

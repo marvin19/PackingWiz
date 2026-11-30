@@ -8,6 +8,11 @@ import {
   PACKING_ITEM_ACTION_SIZE,
   PACKING_ITEM_CARD_PADDING_HORIZONTAL,
 } from '@/features/packing/components/packing-list-layout';
+import {
+  buildPackingItemCheckboxAccessibilityLabel,
+  buildPackingItemSummaryAccessibilityLabel,
+  packingItemCheckboxCheckedState,
+} from '@/features/packing/utils/packing-item-accessibility';
 import { hitSlopToMinTouchTarget } from '@/lib/compact-touch-target';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -26,44 +31,6 @@ type PackingItemRowProps = {
   onOpenSettings: (itemId: string) => void;
 };
 
-function buildReadOnlyPackingItemAccessibilityLabel(
-  item: PackingItem,
-  travelers: Traveler[],
-  checkboxIntent: PackingCheckboxIntent,
-): string {
-  const segments = [item.name];
-
-  if (item.quantity > 1) {
-    segments.push(`quantity ${item.quantity}`);
-  }
-
-  if (checkboxIntent === 'purchased') {
-    segments.push('to buy');
-  } else {
-    segments.push(item.packed ? 'packed' : 'not packed');
-  }
-
-  if (item.source === 'important') {
-    segments.push('important');
-  }
-
-  if (item.needToBuy && checkboxIntent !== 'purchased') {
-    segments.push('buy');
-  }
-
-  const assigned = travelers.find((traveler) => traveler.id === item.assignedTo);
-  if (assigned) {
-    segments.push(`for ${assigned.name}`);
-  }
-
-  const personalNote = item.note?.trim();
-  if (personalNote) {
-    segments.push(`note, ${personalNote}`);
-  }
-
-  return segments.join(', ');
-}
-
 export function PackingItemRow({
   item,
   travelers,
@@ -78,16 +45,19 @@ export function PackingItemRow({
     (traveler) => traveler.id === item.assignedTo,
   );
   const isPurchasedIntent = checkboxIntent === 'purchased';
-  const checkboxChecked = isPurchasedIntent ? false : item.packed;
-  const checkboxLabel = isPurchasedIntent
-    ? `Mark ${item.name} as purchased`
-    : item.packed
-      ? `Mark ${item.name} as not packed`
-      : `Mark ${item.name} as packed`;
-  const readOnlyAccessibilityLabel = buildReadOnlyPackingItemAccessibilityLabel(
+  const checkboxChecked = packingItemCheckboxCheckedState(item, checkboxIntent);
+  const checkboxLabel = buildPackingItemCheckboxAccessibilityLabel(item, checkboxIntent);
+  const readOnlyAccessibilityLabel = buildPackingItemSummaryAccessibilityLabel(
     item,
     travelers,
     checkboxIntent,
+    { includePackedState: true },
+  );
+  const editableSummaryAccessibilityLabel = buildPackingItemSummaryAccessibilityLabel(
+    item,
+    travelers,
+    checkboxIntent,
+    { includePackedState: false },
   );
   const historicalTitleColor =
     readOnly || item.packed ? theme.colors.mutedForeground : theme.colors.foreground;
@@ -172,11 +142,14 @@ export function PackingItemRow({
 
         <View
           style={styles.nameBlock}
-          accessible={false}
-          importantForAccessibility={readOnly ? 'no' : 'auto'}
+          accessible={!readOnly}
+          accessibilityRole={!readOnly ? 'text' : undefined}
+          accessibilityLabel={!readOnly ? editableSummaryAccessibilityLabel : undefined}
+          importantForAccessibility={readOnly ? 'no' : undefined}
           accessibilityElementsHidden={readOnly ? true : undefined}>
           <AppText
             variant="bodySmall"
+            importantForAccessibility={readOnly ? undefined : 'no'}
             style={[
               styles.titleText,
               {
@@ -200,6 +173,7 @@ export function PackingItemRow({
             <View style={styles.metaRow}>
               {item.source === 'important' ? (
                 <View
+                  importantForAccessibility="no"
                   style={[
                     styles.importantBadge,
                     {
@@ -212,6 +186,7 @@ export function PackingItemRow({
                     color={theme.colors.important}
                   />
                   <AppText
+                    importantForAccessibility="no"
                     variant="micro"
                     style={{
                       color: theme.colors.importantForeground,
@@ -223,6 +198,7 @@ export function PackingItemRow({
               ) : null}
               {item.needToBuy ? (
                 <View
+                  importantForAccessibility="no"
                   style={[
                     styles.buyBadge,
                     {
@@ -235,6 +211,7 @@ export function PackingItemRow({
                     color={theme.colors.buyForeground}
                   />
                   <AppText
+                    importantForAccessibility="no"
                     variant="micro"
                     style={{
                       color: theme.colors.buyForeground,
@@ -246,6 +223,7 @@ export function PackingItemRow({
               ) : null}
               {assigned ? (
                 <View
+                  importantForAccessibility="no"
                   style={[
                     styles.ownerBadge,
                     {
@@ -253,6 +231,7 @@ export function PackingItemRow({
                     },
                   ]}>
                   <AppText
+                    importantForAccessibility="no"
                     variant="micro"
                     color="secondaryForeground"
                     style={{
@@ -266,7 +245,7 @@ export function PackingItemRow({
           ) : null}
 
           {personalNote ? (
-            <View style={styles.personalNoteRow}>
+            <View style={styles.personalNoteRow} importantForAccessibility="no">
               <Feather
                 name="file-text"
                 size={11}
@@ -276,6 +255,7 @@ export function PackingItemRow({
               <AppText
                 variant="caption"
                 color="mutedForeground"
+                importantForAccessibility="no"
                 numberOfLines={2}
                 ellipsizeMode="tail"
                 style={styles.personalNoteText}>
@@ -298,11 +278,9 @@ export function PackingItemRow({
                 opacity: pressed ? 0.85 : 1,
               },
             ]}>
-            <Feather
-              name="more-horizontal"
-              size={18}
-              color={theme.colors.foreground}
-            />
+            <View importantForAccessibility="no" accessibilityElementsHidden>
+              <Feather name="more-horizontal" size={18} color={theme.colors.foreground} />
+            </View>
           </Pressable>
         ) : null}
       </View>

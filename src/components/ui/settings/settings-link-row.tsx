@@ -14,6 +14,10 @@ type SettingsLinkRowProps = {
   disabled?: boolean;
 };
 
+function displayAccessibilityLabel(label: string, hint?: string): string {
+  return hint ? `${label}, ${hint}` : label;
+}
+
 export function SettingsLinkRow({
   icon,
   label,
@@ -23,36 +27,40 @@ export function SettingsLinkRow({
 }: SettingsLinkRowProps) {
   const theme = useTheme();
   const interactive = Boolean(onPress) && !disabled;
+  const accessibilityLabel = displayAccessibilityLabel(label, hint);
 
-  const content = (
+  const visual = (
     <>
-      <View style={[styles.iconWrap, { backgroundColor: theme.colors.accent }]}>
+      <View
+        style={[styles.iconWrap, { backgroundColor: theme.colors.accent }]}
+        importantForAccessibility="no"
+        accessibilityElementsHidden>
         {icon}
       </View>
       <AppText
         variant="bodySmall"
         color={disabled ? 'mutedForeground' : 'foreground'}
-        style={{ flex: 1, fontFamily: theme.fontFamilies.sansMedium }}>
+        style={{ flex: 1, fontFamily: theme.fontFamilies.sansMedium }}
+        importantForAccessibility="no">
         {label}
       </AppText>
       {hint ? (
-        <AppText variant="caption" color="mutedForeground">
+        <AppText variant="caption" color="mutedForeground" importantForAccessibility="no">
           {hint}
         </AppText>
       ) : null}
       {interactive ? (
-        <Feather name="chevron-right" size={16} color={theme.colors.mutedForeground} />
+        <View importantForAccessibility="no" accessibilityElementsHidden>
+          <Feather name="chevron-right" size={16} color={theme.colors.mutedForeground} />
+        </View>
       ) : null}
     </>
   );
 
   if (!interactive) {
     return (
-      <View
-        accessibilityRole="text"
-        accessibilityLabel={hint ? `${label}, ${hint}` : label}
-        style={styles.row}>
-        {content}
+      <View style={styles.row} accessible accessibilityRole="text" accessibilityLabel={accessibilityLabel}>
+        {visual}
       </View>
     );
   }
@@ -60,10 +68,10 @@ export function SettingsLinkRow({
   return (
     <Pressable
       {...actionButtonAccessibilityProps()}
-      accessibilityLabel={hint ? `${label}, ${hint}` : label}
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      {content}
+      {visual}
     </Pressable>
   );
 }

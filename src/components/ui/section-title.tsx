@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { SECTION_HEADING_LEVEL, headingAccessibilityProps } from '@/lib/heading-accessibility';
+import { SECTION_HEADING_LEVEL } from '@/lib/heading-accessibility';
 
 type SectionTitleProps = {
   children: string;
@@ -10,7 +10,7 @@ type SectionTitleProps = {
 export function SectionTitle({ children }: SectionTitleProps) {
   return (
     <AppText
-      {...headingAccessibilityProps(SECTION_HEADING_LEVEL)}
+      headingLevel={SECTION_HEADING_LEVEL}
       variant="sectionLabel"
       color="mutedForeground"
       style={styles.title}>

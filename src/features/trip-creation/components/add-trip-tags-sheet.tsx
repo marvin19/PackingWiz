@@ -23,6 +23,7 @@ import {
   tripContextIncludes,
   tripContextTagKey,
 } from '@/domain/trip-context-tags';
+import { modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
@@ -94,7 +95,9 @@ export function AddTripTagsSheet({
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={handleClose}>
+      onRequestClose={handleClose}
+      accessibilityViewIsModal
+      {...modalSurfaceAccessibilityProps('Add tags')}>
       <KeyboardAvoidingView
         style={[styles.screen, { backgroundColor: theme.colors.background }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -109,7 +112,10 @@ export function AddTripTagsSheet({
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={handleClose} hitSlop={8}>
             <Feather name="x" size={22} color={theme.colors.foreground} />
           </Pressable>
-          <AppText variant="bodySemiBold" style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
+          <AppText
+            headingLevel={2}
+            variant="bodySemiBold"
+            style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
             Add tags
           </AppText>
           <View style={styles.headerSpacer} />

@@ -75,10 +75,9 @@ describe('AddPackingProfileSheet', () => {
       tree.root.findByProps({ accessibilityLabel: 'Person name, required' }).props.onBlur();
     });
 
-    expect(tree.root.findByProps({ children: ADD_PERSON_NAME_REQUIRED_MESSAGE })).toBeTruthy();
-    expect(
-      tree.root.findByProps({ accessibilityHint: ADD_PERSON_NAME_REQUIRED_MESSAGE }),
-    ).toBeTruthy();
+    const nameError = tree.root.findByProps({ children: ADD_PERSON_NAME_REQUIRED_MESSAGE });
+    expect(nameError).toBeTruthy();
+    expect(nameError.props.accessibilityRole).toBe('alert');
   });
 
   it('shows duplicate name when name matches an existing profile', () => {
@@ -102,10 +101,9 @@ describe('AddPackingProfileSheet', () => {
       tree.root.findByProps({ accessibilityLabel: 'Age in whole years, required' }).props.onBlur();
     });
 
-    expect(tree.root.findByProps({ children: DRAFT_PROFILE_AGE_REQUIRED_MESSAGE })).toBeTruthy();
-    expect(
-      tree.root.findByProps({ accessibilityHint: DRAFT_PROFILE_AGE_REQUIRED_MESSAGE }),
-    ).toBeTruthy();
+    const ageError = tree.root.findByProps({ children: DRAFT_PROFILE_AGE_REQUIRED_MESSAGE });
+    expect(ageError).toBeTruthy();
+    expect(ageError.props.accessibilityRole).toBe('alert');
 
     act(() => {
       const ageInput = tree.root.findByProps({ accessibilityLabel: 'Age in whole years, required' });

@@ -408,7 +408,7 @@ export function CreateTripScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <AppText variant="heading" style={styles.stepTitle}>
+          <AppText headingLevel={2} variant="heading" style={styles.stepTitle}>
             {wizardStepTitle(currentStepId)}
           </AppText>
           {renderStep(currentStepId)}

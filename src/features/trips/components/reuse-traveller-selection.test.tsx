@@ -29,8 +29,8 @@ describe('ReuseTravellerSelection', () => {
       );
     });
 
-    const meCheckbox = tree!.root.findByProps({ accessibilityLabel: 'Me, selected' });
-    const emilieCheckbox = tree!.root.findByProps({ accessibilityLabel: 'Emilie, not selected' });
+    const meCheckbox = tree!.root.findByProps({ accessibilityLabel: 'Me' });
+    const emilieCheckbox = tree!.root.findByProps({ accessibilityLabel: 'Emilie' });
 
     expect(meCheckbox.props.accessibilityRole).toBe('checkbox');
     expect(meCheckbox.props.accessibilityState).toEqual({ checked: true });

@@ -8,7 +8,7 @@ import {
 import type { Trip } from '@/domain/trip';
 import { getTripName } from '@/domain/trip-name';
 import { TripIdentityLocationRow } from '@/features/trips/components/trip-identity-location-row';
-import { SCREEN_HEADING_LEVEL, headingAccessibilityProps } from '@/lib/heading-accessibility';
+import { SCREEN_HEADING_LEVEL } from '@/lib/heading-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 import type { TypographyToken } from '@/theme/typography';
 
@@ -52,10 +52,10 @@ export function TripIdentityTitle({
   return (
     <View
       style={styles.root}
-      accessible
-      {...headingAccessibilityProps(SCREEN_HEADING_LEVEL)}
-      accessibilityLabel={formatTripIdentityAccessibilityLabel(trip)}>
+      accessibilityLabel={formatTripIdentityAccessibilityLabel(trip)}
+      accessibilityRole="text">
       <AppText
+        headingLevel={SCREEN_HEADING_LEVEL}
         variant={preset.titleVariant}
         numberOfLines={resolvedTitleLines}
         ellipsizeMode="tail"

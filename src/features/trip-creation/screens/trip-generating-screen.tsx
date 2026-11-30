@@ -87,20 +87,37 @@ export function TripGeneratingScreen() {
     <AppScreen style={[styles.screen, { paddingHorizontal: screenPaddingHorizontal }]}>
       <View style={styles.content}>
         <View style={styles.hero}>
-          <View style={styles.heroRings}>
-            <View style={[styles.ringOuter, { backgroundColor: `${theme.colors.primary}26` }]} />
-            <View style={[styles.ringInner, { backgroundColor: `${theme.colors.primary}1A` }]} />
-            <View style={[styles.heroIcon, { backgroundColor: theme.colors.primary }]}>
-              <Feather name="star" size={28} color={theme.colors.primaryForeground} />
+          <View
+            accessible
+            accessibilityRole="text"
+            accessibilityLabel="Creating your packing list. Please wait."
+            accessibilityLiveRegion="polite"
+            style={styles.heroStatus}>
+            <View
+              style={styles.heroRings}
+              importantForAccessibility="no"
+              accessibilityElementsHidden>
+              <View style={[styles.ringOuter, { backgroundColor: `${theme.colors.primary}26` }]} />
+              <View style={[styles.ringInner, { backgroundColor: `${theme.colors.primary}1A` }]} />
+              <View style={[styles.heroIcon, { backgroundColor: theme.colors.primary }]}>
+                <Feather name="star" size={28} color={theme.colors.primaryForeground} />
+              </View>
             </View>
-          </View>
 
-          <AppText variant="title" style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}>
-            Building your list for {destinationLabel || 'your trip'}
-          </AppText>
-          <AppText variant="bodySmall" color="mutedForeground" style={styles.subtitle}>
-            {TRIP_GENERATING_SUBTITLE}
-          </AppText>
+            <AppText
+              variant="title"
+              importantForAccessibility="no"
+              style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}>
+              Building your list for {destinationLabel || 'your trip'}
+            </AppText>
+            <AppText
+              variant="bodySmall"
+              color="mutedForeground"
+              importantForAccessibility="no"
+              style={styles.subtitle}>
+              {TRIP_GENERATING_SUBTITLE}
+            </AppText>
+          </View>
         </View>
 
         <View style={styles.steps}>
@@ -114,7 +131,12 @@ export function TripGeneratingScreen() {
         </View>
 
         {status === 'running' ? (
-          <ActivityIndicator color={theme.colors.primary} style={styles.spinner} />
+          <ActivityIndicator
+            color={theme.colors.primary}
+            style={styles.spinner}
+            importantForAccessibility="no"
+            accessibilityElementsHidden
+          />
         ) : null}
       </View>
     </AppScreen>
@@ -133,6 +155,10 @@ const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
     marginBottom: 32,
+    gap: 8,
+  },
+  heroStatus: {
+    alignItems: 'center',
     gap: 8,
   },
   heroRings: {

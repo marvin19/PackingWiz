@@ -40,6 +40,24 @@ jest.mock('@/hooks/use-trips', () => {
   };
 });
 
+describe('TripGeneratingScreen accessibility (PW-005A-B6)', () => {
+  it('exposes a concise generation status and hides decorative hero chrome', () => {
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      tree = TestRenderer.create(<TripGeneratingScreen />);
+    });
+
+    expect(
+      tree!.root.findByProps({
+        accessibilityLabel: 'Creating your packing list. Please wait.',
+      }),
+    ).toBeTruthy();
+    expect(
+      tree!.root.findAll((node) => node.props.accessibilityElementsHidden === true).length,
+    ).toBeGreaterThan(0);
+  });
+});
+
 describe('TripGeneratingScreen navigation', () => {
   beforeEach(() => {
     jest.useFakeTimers();

@@ -24,7 +24,7 @@ import { buildTripsBrowseHref } from '@/features/trips/utils/trips-browse-naviga
 import { useTripNavigation } from '@/hooks/use-trip-navigation';
 import { useTrips } from '@/hooks/use-trips';
 import { getTimeBasedGreeting, mockUserProfile } from '@/mocks/user-profile';
-import { SCREEN_HEADING_LEVEL, headingAccessibilityProps } from '@/lib/heading-accessibility';
+import { SCREEN_HEADING_LEVEL } from '@/lib/heading-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 export function HomeScreen() {
@@ -61,7 +61,7 @@ export function HomeScreen() {
             <AppText variant="bodySmall" color="mutedForeground">
               {getTimeBasedGreeting()}, {mockUserProfile.firstName}
             </AppText>
-            <AppText {...headingAccessibilityProps(SCREEN_HEADING_LEVEL)} variant="subheading">
+            <AppText headingLevel={SCREEN_HEADING_LEVEL} variant="subheading">
               Where to next?
             </AppText>
           </View>

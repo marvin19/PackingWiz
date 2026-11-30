@@ -29,6 +29,7 @@ import {
   ADD_PERSON_NAME_REQUIRED_MESSAGE,
   ADD_PERSON_REQUIRED_FIELDS_LEGEND,
 } from '@/features/trip-creation/components/add-packing-profile-sheet.copy';
+import { errorMessageAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
@@ -113,7 +114,13 @@ export function AddPackingProfileSheet({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={handleClose}
+      accessibilityViewIsModal
+      {...modalSurfaceAccessibilityProps('Add someone')}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}>
@@ -133,7 +140,9 @@ export function AddPackingProfileSheet({
             },
           ]}>
           <View style={styles.sheetHeader}>
-            <AppText variant="bodySemiBold">Add someone</AppText>
+            <AppText headingLevel={2} variant="bodySemiBold">
+              Add someone
+            </AppText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close add person"
@@ -167,8 +176,7 @@ export function AddPackingProfileSheet({
                 <AppText
                   variant="caption"
                   style={{ color: theme.colors.destructive }}
-                  accessibilityRole="alert"
-                  accessibilityLiveRegion="polite">
+                  {...errorMessageAccessibilityProps()}>
                   {nameErrorMessage}
                 </AppText>
               ) : null}
@@ -190,8 +198,7 @@ export function AddPackingProfileSheet({
                 <AppText
                   variant="caption"
                   style={{ color: theme.colors.destructive }}
-                  accessibilityRole="alert"
-                  accessibilityLiveRegion="polite">
+                  {...errorMessageAccessibilityProps()}>
                   {ageErrorMessage}
                 </AppText>
               ) : null}

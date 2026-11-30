@@ -76,10 +76,9 @@ describe('AddItemSheet', () => {
       textInput.props.onBlur();
     });
 
-    expect(tree!.root.findByProps({ children: PACKING_ITEM_NAME_REQUIRED_MESSAGE })).toBeTruthy();
-    expect(
-      tree!.root.findByProps({ accessibilityHint: PACKING_ITEM_NAME_REQUIRED_MESSAGE }),
-    ).toBeTruthy();
+    const nameError = tree!.root.findByProps({ children: PACKING_ITEM_NAME_REQUIRED_MESSAGE });
+    expect(nameError).toBeTruthy();
+    expect(nameError.props.accessibilityRole).toBe('alert');
   });
 
   it('adds manual items as Uncategorized when category is not changed', () => {

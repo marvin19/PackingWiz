@@ -158,8 +158,50 @@ describe('PackingItemRow read-only (PW-004E-B)', () => {
     });
 
     expect(
-      tree!.root.findByProps({ accessibilityLabel: 'Rain jacket, to buy' }).props.accessibilityRole,
+      tree!.root.findByProps({ accessibilityLabel: 'Rain jacket, to buy, not purchased' }).props
+        .accessibilityRole,
     ).toBe('text');
+  });
+});
+
+describe('PackingItemRow editable semantics (PW-005A-B6)', () => {
+  it('associates buy information with the editable item summary', async () => {
+    let tree: TestRenderer.ReactTestRenderer;
+
+    await act(async () => {
+      tree = TestRenderer.create(
+        <PackingItemRow
+          item={{ ...baseItem, packed: false, needToBuy: true }}
+          travelers={[]}
+          checkboxIntent="packed"
+          onCheckboxPress={jest.fn()}
+          onOpenSettings={jest.fn()}
+        />,
+      );
+    });
+
+    expect(
+      tree!.root.findByProps({ accessibilityLabel: 'Rain jacket, buy' }).props.accessibilityRole,
+    ).toBe('text');
+  });
+
+  it('uses purchase checkbox state while shopping', async () => {
+    let tree: TestRenderer.ReactTestRenderer;
+
+    await act(async () => {
+      tree = TestRenderer.create(
+        <PackingItemRow
+          item={{ ...baseItem, needToBuy: true }}
+          travelers={[]}
+          checkboxIntent="purchased"
+          onCheckboxPress={jest.fn()}
+          onOpenSettings={jest.fn()}
+        />,
+      );
+    });
+
+    const checkbox = tree!.root.find((node) => node.props.accessibilityRole === 'checkbox');
+    expect(checkbox?.props.accessibilityState).toEqual({ checked: false });
   });
 });
 

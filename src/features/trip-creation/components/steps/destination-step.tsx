@@ -27,6 +27,7 @@ import {
   suggestionToDestination,
 } from '@/features/trip-creation/constants';
 import { TripNameField } from '@/features/trip-creation/components/trip-name-field';
+import { errorMessageAccessibilityProps } from '@/lib/form-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 
 export type DestinationStepDateValidationMode = 'new-trip' | 'edit-existing';
@@ -89,13 +90,14 @@ export function DestinationStep({
             onBlur={() => setDestinationFocused(false)}
             style={styles.destinationInput}
             accessibilityLabel="Destination, required"
-            accessibilityHint={
-              destinationError ? `${destinationError} Save is unavailable until fixed.` : undefined
-            }
           />
         </View>
         {destinationError ? (
-          <AppText variant="bodySmall" color="destructive" style={styles.dateError}>
+          <AppText
+            variant="bodySmall"
+            color="destructive"
+            style={styles.dateError}
+            {...errorMessageAccessibilityProps()}>
             {destinationError}
           </AppText>
         ) : null}
@@ -152,7 +154,11 @@ export function DestinationStep({
       </View>
 
       {dateError ? (
-        <AppText variant="bodySmall" color="destructive" style={styles.dateError}>
+        <AppText
+          variant="bodySmall"
+          color="destructive"
+          style={styles.dateError}
+          {...errorMessageAccessibilityProps()}>
           {dateError}
         </AppText>
       ) : null}

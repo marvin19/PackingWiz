@@ -23,6 +23,10 @@ describe('navigation accessibility (PW-005A-B4A)', () => {
       accessibilityRole: 'button',
       accessibilityState: { selected: true },
     });
+    expect(tabDestinationAccessibilityProps({ isCurrent: false })).toEqual({
+      accessibilityRole: 'button',
+      accessibilityState: { selected: false },
+    });
   });
 
   it('marks the current Web tab with aria-current without a fake link role', () => {

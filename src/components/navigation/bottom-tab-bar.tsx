@@ -21,85 +21,136 @@ type TabDefinition = {
 };
 
 const TABS: TabDefinition[] = [
-  { routeName: 'index', label: 'Trips', icon: 'briefcase', href: '/(tabs)' },
+  { routeName: 'index', label: 'Home', icon: 'briefcase', href: '/(tabs)' },
   { routeName: 'pack', label: 'Pack', icon: 'package', href: '/(tabs)/pack' },
   { routeName: 'profile', label: 'Profile', icon: 'user', href: '/(tabs)/profile' },
 ];
 
-export function BottomTabBar({ state, navigateToTab }: BottomTabBarProps) {
+const DECORATIVE_ICON_ACCESSIBILITY = {
+  accessible: false as const,
+  importantForAccessibility: 'no' as const,
+};
+
+type TabVisualProps = {
+  tab: TabDefinition;
+  isFocused: boolean;
+  hideLabelFromAccessibility: boolean;
+};
+
+function TabDestinationVisual({ tab, isFocused, hideLabelFromAccessibility }: TabVisualProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
 
   return (
-    <View
-      accessibilityRole="navigation"
-      accessibilityLabel="Main navigation"
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.colors.card,
-          borderTopColor: theme.colors.border,
-          paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
-        },
-      ]}>
-      <AccessibleList style={styles.tabList}>
-        {state.routes.map((route, index) => {
-          const tab = TABS.find((entry) => entry.routeName === route.name) ?? TABS[0];
-          const isFocused = state.index === index;
-
-          const onPress = () => {
-            if (!isFocused) {
-              navigateToTab(route.key);
+    <>
+      <View
+        style={[styles.iconPill, isFocused && { backgroundColor: theme.colors.accent }]}>
+        <Feather
+          name={tab.icon}
+          size={22}
+          color={isFocused ? theme.colors.primary : theme.colors.mutedForeground}
+          {...DECORATIVE_ICON_ACCESSIBILITY}
+        />
+      </View>
+      <AppText
+        variant="micro"
+        color={isFocused ? 'foreground' : 'mutedForeground'}
+        style={styles.label}
+        {...(hideLabelFromAccessibility
+          ? {
+              importantForAccessibility: 'no' as const,
+              accessibilityElementsHidden: true as const,
             }
-          };
-
-          const tabControl = (
-            <Pressable
-              {...tabDestinationAccessibilityProps({ isCurrent: isFocused })}
-              accessibilityLabel={tab.label}
-              onPress={Platform.OS === 'web' ? undefined : onPress}
-              style={styles.tab}>
-              <View
-                style={[
-                  styles.iconPill,
-                  isFocused && { backgroundColor: theme.colors.accent },
-                ]}>
-                <Feather
-                  name={tab.icon}
-                  size={22}
-                  color={isFocused ? theme.colors.primary : theme.colors.mutedForeground}
-                />
-              </View>
-              <AppText
-                variant="micro"
-                color={isFocused ? 'foreground' : 'mutedForeground'}
-                style={styles.label}
-                importantForAccessibility="no"
-                accessibilityElementsHidden>
-                {tab.label}
-              </AppText>
-            </Pressable>
-          );
-
-          return (
-            <AccessibleListItem key={route.key} style={styles.tabItem}>
-              {Platform.OS === 'web' && !isFocused ? (
-                <Link href={tab.href} asChild>
-                  {tabControl}
-                </Link>
-              ) : (
-                tabControl
-              )}
-            </AccessibleListItem>
-          );
-        })}
-      </AccessibleList>
-    </View>
+          : undefined)}>
+        {tab.label}
+      </AppText>
+    </>
   );
 }
 
+export function BottomTabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const isWeb = Platform.OS === 'web';
+
+  const containerStyle = [
+    isWeb ? styles.containerWeb : styles.containerNative,
+    {
+      backgroundColor: theme.colors.card,
+      borderTopColor: theme.colors.border,
+      paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
+    },
+  ];
+
+  const renderRoute = (route: (typeof state.routes)[number], index: number) => {
+    const tab = TABS.find((entry) => entry.routeName === route.name) ?? TABS[0];
+    const isFocused = state.index === index;
+
+    const onPress = () => {
+      if (!isFocused) {
+        navigateToTab(route.key);
+      }
+    };
+
+    const tabControl = (
+      <Pressable
+        {...tabDestinationAccessibilityProps({ isCurrent: isFocused })}
+        accessibilityLabel={tab.label}
+        onPress={isWeb ? undefined : onPress}
+        style={styles.tab}>
+        <TabDestinationVisual tab={tab} isFocused={isFocused} hideLabelFromAccessibility={isWeb} />
+      </Pressable>
+    );
+
+    if (!isWeb) {
+      return (
+        <Pressable
+          key={route.key}
+          {...tabDestinationAccessibilityProps({ isCurrent: isFocused })}
+          accessibilityLabel={tab.label}
+          onPress={onPress}
+          style={styles.tab}>
+          <TabDestinationVisual tab={tab} isFocused={isFocused} hideLabelFromAccessibility={false} />
+        </Pressable>
+      );
+    }
+
+    return (
+      <AccessibleListItem key={route.key} style={styles.tabItem}>
+        {!isFocused ? (
+          <Link href={tab.href} asChild>
+            {tabControl}
+          </Link>
+        ) : (
+          tabControl
+        )}
+      </AccessibleListItem>
+    );
+  };
+
+  const routesContent = state.routes.map(renderRoute);
+
+  if (isWeb) {
+    return (
+      <View
+        accessibilityRole="navigation"
+        accessibilityLabel="Main navigation"
+        style={containerStyle}>
+        <AccessibleList style={styles.tabList}>{routesContent}</AccessibleList>
+      </View>
+    );
+  }
+
+  return <View style={containerStyle}>{routesContent}</View>;
+}
+
 const styles = StyleSheet.create({
-  container: {
+  containerNative: {
+    flexDirection: 'row',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 6,
+    paddingHorizontal: 8,
+  },
+  containerWeb: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: 6,
     paddingHorizontal: 8,

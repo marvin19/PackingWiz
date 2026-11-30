@@ -114,7 +114,9 @@ describe('PackingCategoryItemList semantics (PW-005A-B3)', () => {
       );
     });
 
-    expect(tree!.root.findByProps({ accessibilityLabel: 'Shirt, to buy' })).toBeTruthy();
+    expect(
+      tree!.root.findByProps({ accessibilityLabel: 'Shirt, to buy, not purchased' }),
+    ).toBeTruthy();
     expect(tree!.root.findAll((node) => node.props.accessibilityRole === 'checkbox')).toHaveLength(0);
   });
 });

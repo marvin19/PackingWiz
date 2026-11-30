@@ -21,7 +21,7 @@ import { profileTravelStats } from '@/features/profile/utils/profile-stats';
 import { useProfile } from '@/hooks/use-profile';
 import { useTrips } from '@/hooks/use-trips';
 import { useTheme } from '@/hooks/use-theme';
-import { SCREEN_HEADING_LEVEL, headingAccessibilityProps } from '@/lib/heading-accessibility';
+import { SCREEN_HEADING_LEVEL } from '@/lib/heading-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 export function ProfileScreen() {
@@ -121,7 +121,7 @@ export function ProfileScreen() {
           },
         ]}>
         <AppText
-          {...headingAccessibilityProps(SCREEN_HEADING_LEVEL)}
+          headingLevel={SCREEN_HEADING_LEVEL}
           variant="title"
           style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
           Profile

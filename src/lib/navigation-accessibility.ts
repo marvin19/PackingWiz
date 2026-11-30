@@ -24,7 +24,7 @@ export function tabDestinationAccessibilityProps(options: {
 
   return {
     accessibilityRole: 'button',
-    ...(options.isCurrent ? { accessibilityState: { selected: true } as const } : {}),
+    accessibilityState: { selected: options.isCurrent },
   };
 }
 

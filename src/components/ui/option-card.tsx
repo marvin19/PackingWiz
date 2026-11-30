@@ -18,7 +18,7 @@ export function OptionCard({ label, icon, selected, onPress, compact = false }: 
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}

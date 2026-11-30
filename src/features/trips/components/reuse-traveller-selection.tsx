@@ -4,6 +4,8 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { packingProfileListStyles } from '@/features/trip-creation/components/packing-profile-list-styles';
 import type { ReuseTripTravellerRow } from '@/features/trips/utils/reuse-trip-view-model';
+import { errorMessageAccessibilityProps } from '@/lib/form-accessibility';
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import { useTheme } from '@/hooks/use-theme';
 
 type ReuseTravellerSelectionProps = {
@@ -22,16 +24,16 @@ export function ReuseTravellerSelection({
   const theme = useTheme();
 
   return (
-    <View style={packingProfileListStyles.list}>
+    <AccessibleList style={packingProfileListStyles.list} accessibilityLabel="Travellers to include">
       {rows.map((row) => {
         const selected = row.selected;
 
         return (
+          <AccessibleListItem key={row.listId}>
           <Pressable
-            key={row.listId}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: selected }}
-            accessibilityLabel={`${row.label}, ${selected ? 'selected' : 'not selected'}`}
+            accessibilityLabel={row.label}
             onPress={() => onToggle(row.listId)}
             style={({ pressed }) => [
               packingProfileListStyles.row,
@@ -61,6 +63,7 @@ export function ReuseTravellerSelection({
               {row.label}
             </AppText>
           </Pressable>
+          </AccessibleListItem>
         );
       })}
 
@@ -80,10 +83,14 @@ export function ReuseTravellerSelection({
       </Pressable>
 
       {error ? (
-        <AppText variant="bodySmall" color="destructive" style={{ lineHeight: 20 }}>
+        <AppText
+          variant="bodySmall"
+          color="destructive"
+          style={{ lineHeight: 20 }}
+          {...errorMessageAccessibilityProps()}>
           {error}
         </AppText>
       ) : null}
-    </View>
+    </AccessibleList>
   );
 }

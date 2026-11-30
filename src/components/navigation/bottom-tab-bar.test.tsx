@@ -69,15 +69,90 @@ function renderBar(platform: 'ios' | 'web', focusedIndex: number) {
   return tree!;
 }
 
-describe('BottomTabBar semantics (PW-005A-B4A)', () => {
+function nativeTabPressables(tree: TestRenderer.ReactTestRenderer) {
+  return tree.root.findAll(
+    (node) =>
+      typeof node.props.onPress === 'function' &&
+      node.props.accessibilityRole === 'button' &&
+      typeof node.props.accessibilityLabel === 'string',
+  );
+}
+
+describe('BottomTabBar semantics (PW-005A-B6F)', () => {
   const originalPlatform = Platform.OS;
 
   afterEach(() => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
   });
 
-  it('exposes navigation landmark and list destinations', () => {
+  it('renders native destinations without list wrappers', () => {
     const tree = renderBar('ios', 0);
+    expect(
+      tree.root.findAll(
+        (node) => typeof node.type === 'string' && node.props.accessibilityRole === 'listitem',
+      ),
+    ).toHaveLength(0);
+    expect(
+      tree.root.findAll(
+        (node) => typeof node.type === 'string' && node.props.accessibilityRole === 'list',
+      ),
+    ).toHaveLength(0);
+    expect(
+      tree.root.findAll((node) => node.props.accessibilityRole === 'navigation'),
+    ).toHaveLength(0);
+    expect(
+      tree.root.findAll((node) => node.props.accessibilityLabel === 'Main navigation'),
+    ).toHaveLength(0);
+  });
+
+  it('uses native button selected state for the active tab', () => {
+    const tree = renderBar('ios', 1);
+    const packTab = nativeTabPressables(tree).find((node) => node.props.accessibilityLabel === 'Pack');
+    expect(packTab?.props.accessibilityState).toEqual({ selected: true });
+  });
+
+  it('marks inactive native tabs as not selected', () => {
+    const tree = renderBar('ios', 1);
+    const inactiveTabs = nativeTabPressables(tree).filter(
+      (node) => node.props.accessibilityLabel !== 'Pack',
+    );
+    expect(inactiveTabs).toHaveLength(2);
+    inactiveTabs.forEach((node) => {
+      expect(node.props.accessibilityState).toEqual({ selected: false });
+    });
+  });
+
+  it('exposes one interactive control per native destination with visible labels', () => {
+    const tree = renderBar('ios', 0);
+
+    expect(tree.root.findByProps({ children: 'Home' })).toBeTruthy();
+    expect(tree.root.findByProps({ children: 'Pack' })).toBeTruthy();
+    expect(tree.root.findByProps({ children: 'Profile' })).toBeTruthy();
+
+    const destinations = nativeTabPressables(tree);
+    expect(destinations).toHaveLength(3);
+    expect(destinations.map((node) => node.props.accessibilityLabel)).toEqual([
+      'Home',
+      'Pack',
+      'Profile',
+    ]);
+  });
+
+  it('excludes decorative Feather icons from accessibility on native', () => {
+    const tree = renderBar('ios', 0);
+    const iconNames = new Set(['briefcase', 'package', 'user']);
+    const icons = tree.root.findAll(
+      (node) => typeof node.props.name === 'string' && iconNames.has(node.props.name),
+    );
+    expect(icons).toHaveLength(3);
+    icons.forEach((node) => {
+      expect(node.props.accessible).toBe(false);
+      expect(node.props.importantForAccessibility).toBe('no');
+    });
+  });
+
+  it('exposes Web navigation landmark and list destinations', () => {
+    const tree = renderBar('web', 0);
     expect(
       tree.root.findByProps({ accessibilityRole: 'navigation', accessibilityLabel: 'Main navigation' }),
     ).toBeTruthy();
@@ -86,14 +161,6 @@ describe('BottomTabBar semantics (PW-005A-B4A)', () => {
         (node) => typeof node.type === 'string' && node.props.accessibilityRole === 'listitem',
       ),
     ).toHaveLength(3);
-  });
-
-  it('uses native button selected state for the active tab', () => {
-    const tree = renderBar('ios', 1);
-    expect(
-      tree.root.findByProps({ accessibilityLabel: 'Pack', accessibilityRole: 'button' }).props
-        .accessibilityState,
-    ).toEqual({ selected: true });
   });
 
   it('renders Web anchors for inactive tabs and aria-current for the active tab', () => {
@@ -106,7 +173,10 @@ describe('BottomTabBar semantics (PW-005A-B4A)', () => {
         accessibilityRole: 'text',
       }),
     ).toBeTruthy();
-    expect(tree.root.findByProps({ accessibilityLabel: 'Trips', href: '/(tabs)' })).toBeTruthy();
+    expect(tree.root.findByProps({ accessibilityLabel: 'Home', href: '/(tabs)' })).toBeTruthy();
     expect(tree.root.findByProps({ accessibilityLabel: 'Pack', href: '/(tabs)/pack' })).toBeTruthy();
+    expect(tree.root.findByProps({ children: 'Home' })).toBeTruthy();
+    expect(tree.root.findByProps({ children: 'Pack' })).toBeTruthy();
+    expect(tree.root.findByProps({ children: 'Profile' })).toBeTruthy();
   });
 });

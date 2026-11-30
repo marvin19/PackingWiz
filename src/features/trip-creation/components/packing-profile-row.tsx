@@ -17,6 +17,10 @@ export function PackingProfileRow({ profile, canRemove, onRemove }: PackingProfi
   const theme = useTheme();
   const label = formatPackingProfileLabel(profile);
 
+  const rowSummary = profile.isSelf
+    ? `${label}, selected, your packing list`
+    : `${label}, selected`;
+
   return (
     <View
       style={[
@@ -29,15 +33,20 @@ export function PackingProfileRow({ profile, canRemove, onRemove }: PackingProfi
       <View style={[packingProfileListStyles.selectionIndicatorSlot, { backgroundColor: theme.colors.accent }]}>
         <Feather name="check" size={14} color={theme.colors.primary} />
       </View>
-      <View style={packingProfileListStyles.copy}>
+      <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={rowSummary}
+        style={packingProfileListStyles.copy}>
         <AppText
           variant="bodySmall"
           numberOfLines={1}
+          importantForAccessibility="no"
           style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
           {label}
         </AppText>
         {profile.isSelf ? (
-          <AppText variant="caption" color="mutedForeground">
+          <AppText variant="caption" color="mutedForeground" importantForAccessibility="no">
             Your packing list
           </AppText>
         ) : null}

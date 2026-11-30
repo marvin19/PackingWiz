@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import type { PackingProfile } from '@/domain/packing-profile';
 import { formatPackingProfileLabel } from '@/domain/trip-draft-profiles';
+import { savedTravellerAddAccessibilityLabel } from '@/lib/form-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 
 type SavedPackingProfileRowProps = {
@@ -18,7 +19,8 @@ export function SavedPackingProfileRow({ profile, onSelect }: SavedPackingProfil
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Add ${label} to this trip`}
+      accessibilityLabel={savedTravellerAddAccessibilityLabel(label)}
+      accessibilityHint="Adds this person to the selected travellers list"
       onPress={onSelect}
       style={({ pressed }) => [
         styles.row,
