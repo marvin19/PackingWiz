@@ -78,7 +78,7 @@ describe('TripIdentityTitle', () => {
     const title = tree!.root.findByProps({ children: longName });
     expect(title.props.variant).toBe('subheading');
     expect(title.props.numberOfLines).toBe(2);
-    expect(title.props.maxFontSizeMultiplier).toBe(1.25);
+    expect(title.props.maxFontSizeMultiplier).toBeUndefined();
     expect(tree!.root.findByProps({ accessibilityLabel: `${longName}, Norefjell, Norway` })).toBeTruthy();
   });
 
@@ -183,6 +183,26 @@ describe('TripIdentityTitle', () => {
 
     expect(tree!.root.findByProps({ children: 'Tokyo & Kyoto, Japan' })).toBeTruthy();
     expect(tree!.root.findByProps({ name: 'map-pin' })).toBeTruthy();
+  });
+
+  it('does not cap destination subtitle font scaling (PW-005A-D4 / A11Y-013)', () => {
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <TripIdentityTitle
+          layout="inline"
+          trip={{
+            name: 'Hyttetur',
+            title: 'Hyttetur',
+            destination: createDestinationFromText('Norefjell', 'Norway'),
+          }}
+        />,
+      );
+    });
+
+    const location = tree!.root.findByProps({ children: 'Norefjell, Norway' });
+    expect(location.props.maxFontSizeMultiplier).toBeUndefined();
   });
 
   it('does not render a location row when destination is empty', () => {

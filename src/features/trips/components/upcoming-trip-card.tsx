@@ -65,6 +65,8 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
         </View>
         <View style={styles.heroText}>
           <AppText
+            numberOfLines={3}
+            ellipsizeMode="tail"
             style={[
               styles.tripTitle,
               { color: '#FFFFFF', fontFamily: theme.fontFamilies.display },
@@ -89,29 +91,15 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
         importantForAccessibility="no-hide-descendants"
         style={styles.body}>
         <View style={styles.metaRow}>
-          <View style={styles.metaZone}>
-            <AppText
-              variant="bodySmall"
-              numberOfLines={1}
-              color="mutedForeground"
-              style={styles.metaLeft}>
-              {formatRange(trip.startDate, trip.endDate)}
-            </AppText>
-          </View>
-          <View style={styles.metaZone}>
-            <AppText
-              variant="bodySmall"
-              numberOfLines={1}
-              color="mutedForeground"
-              style={styles.metaCenter}>
-              {formatTripPeopleCount(getTripPackingPeopleCount(trip))}
-            </AppText>
-          </View>
-          <View style={styles.metaZone}>
-            <AppText variant="bodySmall" numberOfLines={1} color="mutedForeground" style={styles.metaRight}>
-              {formatTripDurationDays(days)}
-            </AppText>
-          </View>
+          <AppText variant="bodySmall" color="mutedForeground" style={styles.metaDates}>
+            {formatRange(trip.startDate, trip.endDate)}
+          </AppText>
+          <AppText variant="bodySmall" color="mutedForeground" style={styles.metaPeople}>
+            {formatTripPeopleCount(getTripPackingPeopleCount(trip))}
+          </AppText>
+          <AppText variant="bodySmall" color="mutedForeground" style={styles.metaDuration}>
+            {formatTripDurationDays(days)}
+          </AppText>
         </View>
 
         <View style={styles.progressBlock}>
@@ -162,6 +150,8 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     bottom: 12,
+    maxWidth: '100%',
+    minWidth: 0,
   },
   tripTitle: {
     fontSize: 24,
@@ -179,20 +169,31 @@ const styles = StyleSheet.create({
   },
   metaRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    columnGap: 12,
+    rowGap: 4,
     width: '100%',
   },
-  metaZone: {
-    flex: 1,
+  metaDates: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '30%',
     minWidth: 0,
-  },
-  metaLeft: {
     textAlign: 'left',
   },
-  metaCenter: {
+  metaPeople: {
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: '30%',
+    minWidth: 0,
     textAlign: 'center',
   },
-  metaRight: {
+  metaDuration: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '30%',
+    minWidth: 0,
     textAlign: 'right',
   },
   progressBlock: {

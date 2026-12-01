@@ -1,6 +1,7 @@
 import type { PackingItem } from '@/domain/packing-item';
 import type { PackingList } from '@/domain/packing-list';
 import type { Trip } from '@/domain/trip';
+import { toIsoDate } from '@/domain/dates';
 import { createDestinationFromText } from '@/domain/destination';
 import {
   normalizeTrip,
@@ -13,10 +14,36 @@ import {
   createSeedSelfProfileSnapshot,
 } from '@/mocks/seed-packing-lists';
 import {
+  seedChamonixWinterQaWeather,
   seedLisbonWeather,
   seedMallorcaWeather,
   seedTokyoWeather,
 } from '@/mocks/seed-weather';
+
+/** Stable mock-only id — never used for Supabase seeding. */
+export const CHAMONIX_WINTER_QA_TRIP_ID = 'chamonix-winter-qa';
+
+export const CHAMONIX_WINTER_QA_EMILIE_LIST_ID = `${CHAMONIX_WINTER_QA_TRIP_ID}-list-emilie`;
+
+function localCalendarToday(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function addLocalCalendarDays(date: Date, dayCount: number): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + dayCount);
+  return next;
+}
+
+/** Departure +14 / return +21 from local today — keeps the QA fixture upcoming after reload. */
+export function upcomingDevQaChamonixDateWindow(): { startDate: string; endDate: string } {
+  const today = localCalendarToday();
+  return {
+    startDate: toIsoDate(addLocalCalendarDays(today, 14)),
+    endDate: toIsoDate(addLocalCalendarDays(today, 21)),
+  };
+}
 
 const LISBON_EMILIE_PROFILE_ID = 'profile-emilie';
 
@@ -227,7 +254,81 @@ const mockMallorcaTripInput = finalizeSeedTrip({
 
 export const mockMallorcaTrip: Trip = normalizeTrip(mockMallorcaTripInput);
 
-export const mockSeedTrips: Trip[] = [mockTokyoTrip, mockLisbonTrip, mockMallorcaTrip];
+const chamonixMeItems: PackingItem[] = [
+  makeItem('chamonix-me-jacket', 'Ski jacket', 'Clothing', { packed: true }),
+  makeItem('chamonix-me-pants', 'Ski pants', 'Clothing', { packed: true }),
+  makeItem('chamonix-me-boots', 'Ski boots', 'Shoes', { packed: false }),
+  makeItem('chamonix-me-goggles', 'Goggles', 'Activities', { packed: false, needToBuy: true }),
+  makeItem('chamonix-me-helmet', 'Helmet', 'Activities', { packed: true }),
+  makeItem('chamonix-me-passport', 'Passport', 'Important', {
+    source: 'important',
+    importantItemId: 'imp-passport',
+    packed: true,
+  }),
+];
+
+const chamonixPartnerItems: PackingItem[] = [
+  makeItem('chamonix-partner-gloves', 'Ski gloves', 'Clothing', { packed: true }),
+  makeItem('chamonix-partner-layers', 'Thermal base layers', 'Clothing', { packed: false, quantity: 2 }),
+];
+
+const { startDate: chamonixStartDate, endDate: chamonixEndDate } = upcomingDevQaChamonixDateWindow();
+
+const mockChamonixWinterQaTripInput = finalizeSeedTrip({
+  id: CHAMONIX_WINTER_QA_TRIP_ID,
+  name: 'Winter holiday in the French Alps',
+  title: 'Winter holiday in the French Alps',
+  isTripNameUserEdited: true,
+  destination: createDestinationFromText('Chamonix', 'France'),
+  startDate: chamonixStartDate,
+  endDate: chamonixEndDate,
+  tripContext: ['Skiing', 'Vacation'],
+  accommodation: 'hotel',
+  laundry: 'yes',
+  travelers: [
+    { id: 't-you', name: 'You', role: 'Adult' },
+    { id: LISBON_EMILIE_PROFILE_ID, name: 'Emilie', role: 'Adult' },
+  ],
+  bags: [
+    { id: 'bag-chamonix-carry', name: 'Carry-on', type: 'carryon', ownerId: 't-you' },
+    { id: 'bag-chamonix-boot-bag', name: 'Boot bag', type: 'duffel', ownerId: null },
+  ],
+  note: 'Feb school holiday week — ski hire booked for both of us.',
+  weather: seedChamonixWinterQaWeather,
+  insights: [
+    'Skiing is part of this trip, so cold-weather and slope-ready gear are included.',
+    'Your hotel has laundry available, so we kept base layers to a practical minimum.',
+  ],
+  status: 'upcoming',
+  packingLists: [
+    createSeedPrimaryPackingList(CHAMONIX_WINTER_QA_TRIP_ID, chamonixMeItems, 'generated'),
+    {
+      id: CHAMONIX_WINTER_QA_EMILIE_LIST_ID,
+      packingProfileId: LISBON_EMILIE_PROFILE_ID,
+      profileSnapshot: {
+        id: LISBON_EMILIE_PROFILE_ID,
+        name: 'Emilie',
+        isSelf: false,
+      },
+      packingMode: 'manual',
+      items: chamonixPartnerItems,
+    },
+  ],
+});
+
+export const mockChamonixWinterQaTrip: Trip = normalizeTrip(mockChamonixWinterQaTripInput);
+
+const CORE_MOCK_SEED_TRIPS: Trip[] = [mockTokyoTrip, mockLisbonTrip, mockMallorcaTrip];
+
+/** Adds dev QA trips once — preserves caller-provided trips and never overwrites by id. */
+export function appendDevQaSeedTrips(trips: Trip[]): Trip[] {
+  if (trips.some((trip) => trip.id === CHAMONIX_WINTER_QA_TRIP_ID)) {
+    return trips;
+  }
+  return [...trips, mockChamonixWinterQaTrip];
+}
+
+export const mockSeedTrips: Trip[] = appendDevQaSeedTrips(CORE_MOCK_SEED_TRIPS);
 
 export const LISBON_REUSE_FIXTURE_ID = mockLisbonTrip.id;
 export const LISBON_EMILIE_LIST_ID = 'lisbon-list-emilie';

@@ -125,6 +125,18 @@ describe('PackScreen trip identity header (PW-TECH-001H-A)', () => {
     mockTrip = createPackTrip();
   });
 
+  it('does not cap Pack header destination scaling beside the progress ring (PW-005A-D4)', async () => {
+    let tree: TestRenderer.ReactTestRenderer;
+
+    await act(async () => {
+      tree = TestRenderer.create(<PackScreen />);
+    });
+
+    const location = tree!.root.findByProps({ children: 'Tokyo & Kyoto, Japan' });
+    expect(location.props.maxFontSizeMultiplier).toBeUndefined();
+    expect(tree!.root.findByProps({ accessibilityRole: 'progressbar' })).toBeTruthy();
+  });
+
   it('renders destination subtitle and heading label beside the progress ring', async () => {
     let tree: TestRenderer.ReactTestRenderer;
 

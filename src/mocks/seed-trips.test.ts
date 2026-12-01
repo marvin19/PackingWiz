@@ -1,3 +1,4 @@
+import { getDestinationCountryLabel, getDestinationLabel } from '@/domain/destination';
 import { listPreviousTrips, listUpcomingTrips } from '@/domain/trip-selectors';
 import { isUpcomingTrip } from '@/domain/trip-lifecycle';
 import { packingStats } from '@/domain/packing-stats';
@@ -7,12 +8,19 @@ import {
 } from '@/features/trips/components/home-view-all-link';
 import { buildReuseTripHref } from '@/features/trips/utils/reuse-trip-navigation';
 import { buildTripsBrowseHref } from '@/features/trips/utils/trips-browse-navigation';
+import { durationDays } from '@/domain/dates';
 import {
+  appendDevQaSeedTrips,
+  CHAMONIX_WINTER_QA_EMILIE_LIST_ID,
+  CHAMONIX_WINTER_QA_TRIP_ID,
   LISBON_EMILIE_LIST_ID,
   LISBON_REUSE_FIXTURE_ID,
+  mockChamonixWinterQaTrip,
   mockLisbonTrip,
+  mockMallorcaTrip,
   mockSeedTrips,
   mockTokyoTrip,
+  upcomingDevQaChamonixDateWindow,
 } from '@/mocks/seed-trips';
 
 describe('seed trips fixtures', () => {
@@ -52,6 +60,35 @@ describe('seed trips fixtures', () => {
   it('provides an Upcoming multi-person fixture for browse reuse entry testing', () => {
     expect(mockTokyoTrip.packingLists.length).toBeGreaterThanOrEqual(2);
     expect(isUpcomingTrip(mockTokyoTrip, referenceDate)).toBe(true);
+  });
+
+  it('provides a near-term Chamonix winter QA fixture with relative dates and mixed packing progress', () => {
+    const window = upcomingDevQaChamonixDateWindow();
+    expect(mockChamonixWinterQaTrip.startDate).toBe(window.startDate);
+    expect(mockChamonixWinterQaTrip.endDate).toBe(window.endDate);
+    expect(durationDays(window.startDate, window.endDate)).toBe(8);
+    expect(isUpcomingTrip(mockChamonixWinterQaTrip, new Date())).toBe(true);
+    expect(getDestinationLabel(mockChamonixWinterQaTrip.destination)).toBe('Chamonix');
+    expect(getDestinationCountryLabel(mockChamonixWinterQaTrip.destination)).toBe('France');
+    expect(mockChamonixWinterQaTrip.tripContext).toEqual(expect.arrayContaining(['Skiing']));
+
+    const meList = mockChamonixWinterQaTrip.packingLists.find((list) => list.profileSnapshot.isSelf);
+    const partnerList = mockChamonixWinterQaTrip.packingLists.find(
+      (list) => list.id === CHAMONIX_WINTER_QA_EMILIE_LIST_ID,
+    );
+    expect(meList?.items.some((item) => item.packed)).toBe(true);
+    expect(meList?.items.some((item) => !item.packed)).toBe(true);
+    expect(partnerList?.profileSnapshot.name).toBe('Emilie');
+    expect(packingStats(mockChamonixWinterQaTrip).packed).toBeGreaterThan(0);
+    expect(packingStats(mockChamonixWinterQaTrip).total).toBeGreaterThan(packingStats(mockChamonixWinterQaTrip).packed);
+  });
+
+  it('appends the Chamonix QA fixture only once', () => {
+    const once = appendDevQaSeedTrips([mockTokyoTrip, mockLisbonTrip, mockMallorcaTrip]);
+    const twice = appendDevQaSeedTrips(once);
+    expect(once.filter((trip) => trip.id === CHAMONIX_WINTER_QA_TRIP_ID)).toHaveLength(1);
+    expect(twice).toHaveLength(once.length);
+    expect(mockSeedTrips.some((trip) => trip.id === CHAMONIX_WINTER_QA_TRIP_ID)).toBe(true);
   });
 });
 

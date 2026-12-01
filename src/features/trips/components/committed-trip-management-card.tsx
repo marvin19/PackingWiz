@@ -67,7 +67,7 @@ export function CommittedTripManagementCard({
               decorativeForScreenReader
             />
           ) : null}
-          <AppText variant="bodySmall" color="mutedForeground" numberOfLines={1}>
+          <AppText variant="bodySmall" color="mutedForeground">
             {formatRange(trip.startDate, trip.endDate)} · {formatTripPeopleCount(getTripPackingPeopleCount(trip))}
           </AppText>
           {showProgress ? (

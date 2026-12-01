@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { StyleSheet, View, type TextStyle } from 'react-native';
+import { PixelRatio, StyleSheet, View, type TextStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import type { ColorToken } from '@/theme/colors';
@@ -22,7 +22,6 @@ export type TripIdentityLocationRowProps = {
   textColor?: ColorToken;
   textStyle?: TextStyle;
   numberOfLines?: number;
-  maxFontSizeMultiplier?: number;
   /** When nested in an accessible header, hide the decorative row from the a11y tree. */
   decorativeForScreenReader?: boolean;
 };
@@ -33,10 +32,10 @@ export function TripIdentityLocationRow({
   textColor = 'mutedForeground',
   textStyle,
   numberOfLines = 2,
-  maxFontSizeMultiplier = 1.2,
   decorativeForScreenReader = false,
 }: TripIdentityLocationRowProps) {
-  const pinOffset = tripIdentityLocationPinOffset();
+  const scaledLineHeight = LOCATION_SUBTITLE_LINE_HEIGHT * PixelRatio.getFontScale();
+  const pinOffset = tripIdentityLocationPinOffset(scaledLineHeight);
 
   return (
     <View
@@ -51,8 +50,7 @@ export function TripIdentityLocationRow({
         color={textColor}
         numberOfLines={numberOfLines}
         ellipsizeMode="tail"
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
-        style={[styles.text, textStyle, { lineHeight: LOCATION_SUBTITLE_LINE_HEIGHT }]}>
+        style={[styles.text, textStyle]}>
         {locationLine}
       </AppText>
     </View>

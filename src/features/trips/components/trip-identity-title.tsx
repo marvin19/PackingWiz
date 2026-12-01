@@ -24,17 +24,15 @@ type TripIdentityTitleProps = {
 
 const LAYOUT_PRESETS: Record<
   TripIdentityTitleLayout,
-  { titleVariant: TypographyToken; titleNumberOfLines: number; maxFontSizeMultiplier: number }
+  { titleVariant: TypographyToken; titleNumberOfLines: number }
 > = {
   inline: {
     titleVariant: 'subheading',
     titleNumberOfLines: 2,
-    maxFontSizeMultiplier: 1.25,
   },
   stacked: {
     titleVariant: 'title',
     titleNumberOfLines: 3,
-    maxFontSizeMultiplier: 1.3,
   },
 };
 
@@ -59,7 +57,6 @@ export function TripIdentityTitle({
         variant={preset.titleVariant}
         numberOfLines={resolvedTitleLines}
         ellipsizeMode="tail"
-        maxFontSizeMultiplier={preset.maxFontSizeMultiplier}
         style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}>
         {tripName}
       </AppText>
