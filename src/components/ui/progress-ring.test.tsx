@@ -65,13 +65,12 @@ describe('ProgressRing (PW-005A-D3A)', () => {
       now: 5,
       text: '5 percent packed',
     });
-    expect(
-      tree!.root.find(
-        (node) =>
-          node.props.accessibilityElementsHidden === true &&
-          node.props.importantForAccessibility === 'no-hide-descendants',
-      ),
-    ).toBeTruthy();
+    const hiddenDecorativeLayers = tree!.root.findAll(
+      (node) =>
+        node.props.accessibilityElementsHidden === true &&
+        node.props.importantForAccessibility === 'no-hide-descendants',
+    );
+    expect(hiddenDecorativeLayers.length).toBeGreaterThanOrEqual(2);
   });
 
   it('renders one track circle at 0% without a progress arc circle', () => {

@@ -69,14 +69,16 @@ export function ProgressRing({ value, size = 58, stroke = 6, children }: Progres
         text: `${rounded} percent packed`,
       }}
       style={[styles.wrap, { width: resolvedSize, height: resolvedSize }]}>
-      <Svg
+      <View
         pointerEvents="none"
-        importantForAccessibility="no"
+        importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
-        width={resolvedSize}
-        height={resolvedSize}
-        viewBox={`0 0 ${resolvedSize} ${resolvedSize}`}
-        style={styles.svgLayer}>
+        style={[styles.svgLayer, { width: resolvedSize, height: resolvedSize }]}>
+        <Svg
+          width={resolvedSize}
+          height={resolvedSize}
+          viewBox={`0 0 ${resolvedSize} ${resolvedSize}`}
+          style={styles.svgFill}>
         <Circle
           cx={center}
           cy={center}
@@ -99,7 +101,8 @@ export function ProgressRing({ value, size = 58, stroke = 6, children }: Progres
             transform={`rotate(-90 ${center} ${center})`}
           />
         ) : null}
-      </Svg>
+        </Svg>
+      </View>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -139,6 +142,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
+  },
+  svgFill: {
+    width: '100%',
+    height: '100%',
   },
   content: {
     alignItems: 'center',
