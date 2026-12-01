@@ -1,6 +1,14 @@
-import { StyleSheet, View } from 'react-native';
+import { Children, cloneElement, isValidElement, useState, type ReactElement } from 'react';
+import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import { AppText } from '@/components/ui/app-text';
+import {
+  clampProgressPercent,
+  progressArcLength,
+  progressRingStrokeGeometry,
+  resolveProgressRingSize,
+} from '@/components/ui/progress-ring-geometry';
 import { useTheme } from '@/hooks/use-theme';
 
 type ProgressRingProps = {
@@ -10,60 +18,101 @@ type ProgressRingProps = {
   children?: React.ReactNode;
 };
 
+type MeasurableChildProps = {
+  onLayout?: (event: LayoutChangeEvent) => void;
+};
+
 export function ProgressRing({ value, size = 58, stroke = 6, children }: ProgressRingProps) {
   const theme = useTheme();
-  const clamped = Math.min(100, Math.max(0, value));
+  const clamped = clampProgressPercent(value);
   const complete = clamped === 100;
+  const [contentWidth, setContentWidth] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+
+  const resolvedSize = resolveProgressRingSize(size, stroke, contentWidth, contentHeight);
+  const { center, radius, circumference } = progressRingStrokeGeometry(resolvedSize, stroke);
+  const arcLength = progressArcLength(circumference, clamped);
+  const dashOffset = circumference - arcLength;
+
+  const handleContentLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setContentWidth(width);
+    setContentHeight(height);
+  };
+
+  const contentChild =
+    Children.count(children) === 1 && isValidElement(children)
+      ? cloneElement(children as ReactElement<MeasurableChildProps>, {
+          onLayout: (event: LayoutChangeEvent) => {
+            handleContentLayout(event);
+            (children as ReactElement<MeasurableChildProps>).props.onLayout?.(event);
+          },
+        })
+      : (
+        <View onLayout={handleContentLayout} style={styles.measureWrap}>
+          {children}
+        </View>
+        );
+
+  const trackColor = complete ? theme.colors.success : theme.colors.muted;
+  const progressColor = complete ? theme.colors.success : theme.colors.primary;
 
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityLabel="Packing progress"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped) }}
-      style={[styles.wrap, { width: size, height: size }]}>
-      <View
-        style={[
-          styles.ring,
-          {
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            borderWidth: stroke,
-            borderColor: complete ? theme.colors.success : theme.colors.muted,
-          },
-        ]}
-      />
-      {!complete && clamped > 0 ? (
-        <View
-          style={[
-            styles.ring,
-            {
-              width: size - stroke * 2,
-              height: size - stroke * 2,
-              borderRadius: (size - stroke * 2) / 2,
-              borderWidth: 2,
-              borderColor: `${theme.colors.primary}55`,
-            },
-          ]}
+      style={[styles.wrap, { width: resolvedSize, height: resolvedSize }]}>
+      <Svg
+        pointerEvents="none"
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+        width={resolvedSize}
+        height={resolvedSize}
+        viewBox={`0 0 ${resolvedSize} ${resolvedSize}`}
+        style={styles.svgLayer}>
+        <Circle
+          cx={center}
+          cy={center}
+          r={radius}
+          stroke={trackColor}
+          strokeWidth={stroke}
+          fill="none"
         />
-      ) : null}
-      <View style={styles.content}>{children}</View>
+        {!complete && clamped > 0 ? (
+          <Circle
+            cx={center}
+            cy={center}
+            r={radius}
+            stroke={progressColor}
+            strokeWidth={stroke}
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={`${circumference} ${circumference}`}
+            strokeDashoffset={dashOffset}
+            transform={`rotate(-90 ${center} ${center})`}
+          />
+        ) : null}
+      </Svg>
+      <View style={styles.content}>{contentChild}</View>
     </View>
   );
 }
 
 type ProgressRingLabelProps = {
   value: number;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
 
-export function ProgressRingLabel({ value }: ProgressRingLabelProps) {
+export function ProgressRingLabel({ value, onLayout }: ProgressRingLabelProps) {
   const theme = useTheme();
-  const clamped = Math.min(100, Math.max(0, value));
+  const clamped = clampProgressPercent(value);
 
   return (
     <AppText
       variant="bodySmall"
-      style={{ fontFamily: theme.fontFamilies.displayExtraBold, color: theme.colors.foreground }}>
+      onLayout={onLayout}
+      style={[styles.label, { fontFamily: theme.fontFamilies.displayExtraBold, color: theme.colors.foreground }]}>
       {clamped}%
     </AppText>
   );
@@ -73,12 +122,24 @@ const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  ring: {
+  svgLayer: {
     position: 'absolute',
+    top: 0,
+    left: 0,
   },
   content: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 4,
+    maxWidth: '100%',
+  },
+  measureWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: {
+    textAlign: 'center',
   },
 });
