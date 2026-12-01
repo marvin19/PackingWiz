@@ -31,11 +31,7 @@ export function TripNameField({
       <Field label={label}>
         <View style={styles.fieldBody}>
           {resolvedHelper ? (
-            <AppText
-              variant="bodySmall"
-              color="mutedForeground"
-              style={styles.helper}
-              maxFontSizeMultiplier={1.3}>
+            <AppText variant="bodySmall" color="mutedForeground" style={styles.helper}>
               {resolvedHelper}
             </AppText>
           ) : null}
@@ -45,7 +41,6 @@ export function TripNameField({
             placeholder="Trip name"
             accessibilityLabel="Trip name"
             accessibilityHint={resolvedHelper ?? undefined}
-            maxFontSizeMultiplier={1.3}
           />
         </View>
       </Field>
@@ -62,6 +57,6 @@ const styles = StyleSheet.create({
   },
   helper: {
     paddingHorizontal: 4,
-    lineHeight: 18,
+    flexShrink: 1,
   },
 });

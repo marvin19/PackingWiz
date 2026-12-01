@@ -33,6 +33,19 @@ describe('WizardFooter', () => {
     expect(tree.root.findByProps({ accessibilityLabel: 'Continue' }).props.disabled).toBe(true);
   });
 
+  it('uses a PrimaryButton without single-line label restriction (D6-001)', () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <WizardFooter label="Continue" disabled={false} onPress={jest.fn()} />,
+      );
+    });
+
+    const label = tree.root.findByProps({ children: 'Continue' });
+    expect(label.props.numberOfLines).toBeUndefined();
+  });
+
   it('hides the hint when Continue is enabled', () => {
     let tree!: TestRenderer.ReactTestRenderer;
 

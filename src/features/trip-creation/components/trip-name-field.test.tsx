@@ -37,6 +37,25 @@ describe('tripNameFieldDisplayValue', () => {
 });
 
 describe('TripNameField', () => {
+  it('does not apply explicit font scaling caps to helper text or input (D6-002)', () => {
+    const draft = applyTripDraftPatch(createEmptyTripDraft('draft-1'), {
+      destination: createDestinationFromText('Madrid'),
+    });
+
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      tree = TestRenderer.create(
+        <TripNameField draft={draft} onChangeName={jest.fn()} label="Trip name (optional)" />,
+      );
+    });
+
+    const helper = tree!.root.findByProps({ children: TRIP_NAME_FIELD_HELPER_TEXT });
+    expect(helper.props.maxFontSizeMultiplier).toBeUndefined();
+
+    const input = tree!.root.findByProps({ accessibilityLabel: 'Trip name' });
+    expect(input.props.maxFontSizeMultiplier).toBeUndefined();
+  });
+
   it('shows compact default helper text with example and blank-field guidance', () => {
     let draft = applyTripDraftPatch(createEmptyTripDraft('draft-1'), {
       destination: createDestinationFromText('Madrid'),

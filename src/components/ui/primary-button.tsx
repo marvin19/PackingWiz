@@ -30,7 +30,6 @@ export function PrimaryButton({ label, onPress, disabled = false }: PrimaryButto
       ]}>
       <AppText
         variant="bodySmall"
-        numberOfLines={1}
         style={[styles.label, { color: theme.colors.primaryForeground, fontFamily: theme.fontFamilies.sansBold }]}>
         {label}
       </AppText>
@@ -40,6 +39,7 @@ export function PrimaryButton({ label, onPress, disabled = false }: PrimaryButto
 
 const styles = StyleSheet.create({
   button: {
+    width: '100%',
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: 'center',
@@ -47,5 +47,9 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
+    textAlign: 'center',
+    alignSelf: 'stretch',
+    flexShrink: 1,
+    minWidth: 0,
   },
 });
