@@ -56,12 +56,18 @@ export function ProgressRing({ value, size = 58, stroke = 6, children }: Progres
 
   const trackColor = complete ? theme.colors.success : theme.colors.muted;
   const progressColor = complete ? theme.colors.success : theme.colors.primary;
+  const rounded = Math.round(clamped);
 
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityLabel="Packing progress"
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped) }}
+      accessibilityValue={{
+        min: 0,
+        max: 100,
+        now: rounded,
+        text: `${rounded} percent packed`,
+      }}
       style={[styles.wrap, { width: resolvedSize, height: resolvedSize }]}>
       <Svg
         pointerEvents="none"
@@ -94,7 +100,12 @@ export function ProgressRing({ value, size = 58, stroke = 6, children }: Progres
           />
         ) : null}
       </Svg>
-      <View style={styles.content}>{contentChild}</View>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.content}>
+        {contentChild}
+      </View>
     </View>
   );
 }

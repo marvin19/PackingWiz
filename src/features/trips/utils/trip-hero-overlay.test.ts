@@ -1,7 +1,10 @@
 import { colors } from '@/theme/colors';
 import {
+  TRIP_HERO_BOTTOM_OVERLAY_HEIGHT_FRACTION,
   TRIP_HERO_BOTTOM_OVERLAY_RGBA,
+  TRIP_HERO_IDENTITY_SCRIM_MIN_HEIGHT,
   TRIP_HERO_LIGHT_OVERLAY_RGBA,
+  TRIP_HERO_MIN_HEIGHT,
   TRIP_HERO_WORST_CASE_UNDERLAY,
 } from '@/features/trips/utils/trip-hero-overlay';
 import {
@@ -26,6 +29,14 @@ function tripHeroTextStackBackground(underlayHex = TRIP_HERO_WORST_CASE_UNDERLAY
   const withLight = compositeRgbaOnHex(underlayHex, TRIP_HERO_LIGHT_OVERLAY_RGBA);
   return compositeRgbaOnHex(withLight, TRIP_HERO_BOTTOM_OVERLAY_RGBA);
 }
+
+describe('trip hero overlay layout constants (PW-005A-D4A)', () => {
+  it('keeps identity scrim minimum aligned with the legacy 70% band at default hero height', () => {
+    expect(TRIP_HERO_IDENTITY_SCRIM_MIN_HEIGHT).toBe(
+      Math.round(TRIP_HERO_MIN_HEIGHT * TRIP_HERO_BOTTOM_OVERLAY_HEIGHT_FRACTION),
+    );
+  });
+});
 
 describe('trip hero overlay contrast (PW-005A-C4)', () => {
   const textBackground = tripHeroTextStackBackground();

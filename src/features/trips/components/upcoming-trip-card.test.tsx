@@ -5,9 +5,18 @@ import TestRenderer, { act } from 'react-test-renderer';
 import { createDestinationFromText } from '@/domain/destination';
 import { normalizeTrip, type TripLike } from '@/domain/trip-compatibility';
 import { UpcomingTripCard } from '@/features/trips/components/upcoming-trip-card';
+import {
+  TRIP_HERO_BOTTOM_OVERLAY_RGBA,
+  TRIP_HERO_IDENTITY_SCRIM_MIN_HEIGHT,
+  TRIP_HERO_MIN_HEIGHT,
+} from '@/features/trips/utils/trip-hero-overlay';
 
 jest.mock('@expo/vector-icons', () => ({
   Feather: 'Feather',
+}));
+
+jest.mock('expo-image', () => ({
+  Image: 'Image',
 }));
 
 jest.mock('@/hooks/use-theme', () => {
@@ -15,9 +24,6 @@ jest.mock('@/hooks/use-theme', () => {
   return { useTheme: () => theme };
 });
 
-jest.mock('@/features/trips/components/trip-hero-image', () => ({
-  TripHeroImage: 'TripHeroImage',
-}));
 
 function createTripForCard(overrides: Partial<TripLike> = {}) {
   const input: TripLike = {
@@ -137,7 +143,7 @@ describe('UpcomingTripCard', () => {
     expect(metaRow).toBeTruthy();
   });
 
-  it('keeps hero title within a bounded line budget for overlay coverage (A11Y-058 risk)', () => {
+  it('uses an adaptive hero column with a content-sized contrast scrim (PW-005A-D4A / A11Y-058)', () => {
     let tree: TestRenderer.ReactTestRenderer | undefined;
 
     act(() => {
@@ -147,18 +153,32 @@ describe('UpcomingTripCard', () => {
     });
 
     const title = tree!.root.findByProps({ children: 'Sommerferie 2027' });
-    expect(title.props.numberOfLines).toBe(3);
+    expect(title.props.numberOfLines).toBeUndefined();
 
-    const heroText = tree!.root.find(
+    const heroColumn = tree!.root.find(
       (node) =>
         node.props.style &&
         [node.props.style].flat().some((entry) => {
           if (!entry || typeof entry !== 'object') {
             return false;
           }
-          return StyleSheet.flatten(entry).bottom === 12;
+          return StyleSheet.flatten(entry).minHeight === TRIP_HERO_MIN_HEIGHT;
         }),
     );
-    expect(heroText).toBeTruthy();
+    expect(heroColumn).toBeTruthy();
+
+    const identityPanels = tree!.root
+      .findAll((node) => Boolean(node.props.style))
+      .filter((node) => {
+        const flat = StyleSheet.flatten(node.props.style);
+        return (
+          flat?.backgroundColor === TRIP_HERO_BOTTOM_OVERLAY_RGBA &&
+          flat?.minHeight === TRIP_HERO_IDENTITY_SCRIM_MIN_HEIGHT
+        );
+      });
+    expect(identityPanels.length).toBeGreaterThanOrEqual(1);
+
+    const fillHero = tree!.root.findByProps({ fill: true });
+    expect(fillHero).toBeTruthy();
   });
 });

@@ -14,6 +14,11 @@ import { getTripName } from '@/domain/trip-name';
 import { TripHeroImage } from '@/features/trips/components/trip-hero-image';
 import { buildUpcomingTripCardAccessibilityLabel } from '@/features/trips/utils/trip-card-accessibility';
 import { getTripContextIcon } from '@/features/trips/utils/trip-context-icon';
+import {
+  TRIP_HERO_BOTTOM_OVERLAY_RGBA,
+  TRIP_HERO_IDENTITY_SCRIM_MIN_HEIGHT,
+  TRIP_HERO_MIN_HEIGHT,
+} from '@/features/trips/utils/trip-hero-overlay';
 import { useTheme } from '@/hooks/use-theme';
 import { cardShadow } from '@/theme/shadows';
 
@@ -52,37 +57,43 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={styles.heroWrap}>
-        <TripHeroImage trip={trip} />
-        <View
-          style={[
-            styles.typeBadge,
-            { backgroundColor: `${theme.colors.background}E6` },
-          ]}>
-          <Feather name={typeIcon} size={14} color={theme.colors.primary} />
-          <AppText variant="caption" style={styles.typeBadgeText}>
-            {tripContextBadgeLabel(trip)}
-          </AppText>
+        <View pointerEvents="none" style={styles.heroBackdrop}>
+          <TripHeroImage trip={trip} fill />
         </View>
-        <View style={styles.heroText}>
-          <AppText
-            numberOfLines={3}
-            ellipsizeMode="tail"
+        <View style={styles.heroColumn}>
+          <View
             style={[
-              styles.tripTitle,
-              { color: '#FFFFFF', fontFamily: theme.fontFamilies.display },
+              styles.typeBadge,
+              { backgroundColor: `${theme.colors.background}E6` },
             ]}>
-            {tripName}
-          </AppText>
-          {locationLine ? (
-            <View style={styles.locationSubtitle}>
-              <TripIdentityLocationRow
-                locationLine={locationLine}
-                pinColor="#FFFFFF"
-                textStyle={styles.countryText}
-                numberOfLines={2}
-              />
-            </View>
-          ) : null}
+            <Feather name={typeIcon} size={14} color={theme.colors.primary} />
+            <AppText variant="caption" style={styles.typeBadgeText}>
+              {tripContextBadgeLabel(trip)}
+            </AppText>
+          </View>
+          <View style={styles.heroSpacer} />
+          <View
+            style={[
+              styles.heroIdentityPanel,
+              { backgroundColor: TRIP_HERO_BOTTOM_OVERLAY_RGBA },
+            ]}>
+            <AppText
+              style={[
+                styles.tripTitle,
+                { color: '#FFFFFF', fontFamily: theme.fontFamilies.display },
+              ]}>
+              {tripName}
+            </AppText>
+            {locationLine ? (
+              <View style={styles.locationSubtitle}>
+                <TripIdentityLocationRow
+                  locationLine={locationLine}
+                  pinColor="#FFFFFF"
+                  textStyle={styles.countryText}
+                />
+              </View>
+            ) : null}
+          </View>
         </View>
       </View>
 
@@ -130,11 +141,19 @@ const styles = StyleSheet.create({
   },
   heroWrap: {
     position: 'relative',
+    width: '100%',
+    overflow: 'hidden',
+  },
+  heroBackdrop: {
+    ...StyleSheet.absoluteFill,
+  },
+  heroColumn: {
+    minHeight: TRIP_HERO_MIN_HEIGHT,
+    paddingTop: 16,
+    paddingHorizontal: 16,
   },
   typeBadge: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -145,13 +164,19 @@ const styles = StyleSheet.create({
   typeBadgeText: {
     fontFamily: 'Inter_600SemiBold',
   },
-  heroText: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 12,
-    maxWidth: '100%',
-    minWidth: 0,
+  heroSpacer: {
+    flexGrow: 1,
+    flexShrink: 0,
+    minHeight: 8,
+  },
+  heroIdentityPanel: {
+    marginHorizontal: -16,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    minHeight: TRIP_HERO_IDENTITY_SCRIM_MIN_HEIGHT,
+    justifyContent: 'center',
+    gap: 2,
   },
   tripTitle: {
     fontSize: 24,

@@ -4,6 +4,21 @@ import { formatTripPeopleCount, getTripPackingPeopleCount } from '@/domain/packi
 import { packingStats } from '@/domain/packing-stats';
 import type { Trip } from '@/domain/trip';
 import { formatTripIdentityAccessibilityLabel } from '@/domain/trip-identity-display';
+
+/** VoiceOver-friendly trip context after identity (PW-005A-D4A / A11Y-066). */
+export function formatTripContextAccessibilityLabel(tripContext: string[]): string {
+  const tags = tripContext.map((tag) => tag.trim()).filter(Boolean);
+  if (tags.length === 0) {
+    return '';
+  }
+
+  if (tags.length === 1) {
+    return `Trip type: ${tags[0]}`;
+  }
+
+  return `Trip types: ${tags.join(', ')}`;
+}
+
 function formatPackingProgressFragment(trip: Trip): string {
   const stats = packingStats(trip);
   if (stats.total === 0) {
@@ -19,11 +34,19 @@ export function buildUpcomingTripCardAccessibilityLabel(trip: Trip): string {
   const people = formatTripPeopleCount(getTripPackingPeopleCount(trip));
   const days = durationDays(trip.startDate, trip.endDate);
   const duration = formatTripDurationDays(days);
-  const tripContext = trip.tripContext[0];
-  const contextSegment = tripContext ? `${tripContext}. ` : '';
+  const tripType = formatTripContextAccessibilityLabel(trip.tripContext);
   const progress = formatPackingProgressFragment(trip);
 
-  return `Open packing list, ${contextSegment}${identity}. ${dates}. ${people}. ${duration}. ${progress}.`;
+  const segments = [
+    `Open packing list, ${identity}`,
+    tripType,
+    dates,
+    people,
+    duration,
+    progress,
+  ].filter(Boolean);
+
+  return `${segments.join('. ')}.`;
 }
 
 export function buildCommittedTripManagementCardAccessibilityLabel(

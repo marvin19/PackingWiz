@@ -99,6 +99,37 @@ describe('TripHeroImage overlays (PW-005A-C4 / C5)', () => {
     expect(fullBleedDark.length).toBe(0);
   });
 
+  it('omits the percentage bottom band when fill mode is used (adaptive card hero)', () => {
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(<TripHeroImage trip={sampleTrip} fill />);
+    });
+
+    const bottomBand = tree!.root.findAll(
+      (node) =>
+        node.props.style &&
+        [node.props.style].flat().some(
+          (entry) =>
+            entry &&
+            typeof entry === 'object' &&
+            entry.backgroundColor === TRIP_HERO_BOTTOM_OVERLAY_RGBA &&
+            entry.height === '70%',
+        ),
+    );
+    expect(bottomBand.length).toBe(0);
+    expect(
+      tree!.root.findAll(
+        (node) =>
+          node.props.style &&
+          [node.props.style].flat().some(
+            (entry) =>
+              entry && typeof entry === 'object' && entry.backgroundColor === TRIP_HERO_LIGHT_OVERLAY_RGBA,
+          ),
+      ).length,
+    ).toBeGreaterThanOrEqual(1);
+  });
+
   it('omits bottom overlays in compact mode', () => {
     let tree: TestRenderer.ReactTestRenderer | undefined;
 

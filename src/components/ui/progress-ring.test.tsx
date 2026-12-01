@@ -39,7 +39,39 @@ describe('ProgressRing (PW-005A-D3A)', () => {
 
     const progressbar = tree!.root.findByProps({ accessibilityRole: 'progressbar' });
     expect(progressbar.props.accessibilityLabel).toBe('Packing progress');
-    expect(progressbar.props.accessibilityValue).toEqual({ min: 0, max: 100, now: 100 });
+    expect(progressbar.props.accessibilityValue).toEqual({
+      min: 0,
+      max: 100,
+      now: 100,
+      text: '100 percent packed',
+    });
+  });
+
+  it('announces packed context on the progress value without duplicating the visible label (A11Y-067)', () => {
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <ProgressRing value={5}>
+          <ProgressRingLabel value={5} />
+        </ProgressRing>,
+      );
+    });
+
+    const progressbar = tree!.root.findByProps({ accessibilityRole: 'progressbar' });
+    expect(progressbar.props.accessibilityValue).toEqual({
+      min: 0,
+      max: 100,
+      now: 5,
+      text: '5 percent packed',
+    });
+    expect(
+      tree!.root.find(
+        (node) =>
+          node.props.accessibilityElementsHidden === true &&
+          node.props.importantForAccessibility === 'no-hide-descendants',
+      ),
+    ).toBeTruthy();
   });
 
   it('renders one track circle at 0% without a progress arc circle', () => {

@@ -63,7 +63,6 @@ export function CommittedTripManagementCard({
             <TripIdentityLocationRow
               locationLine={locationLine}
               pinColor={theme.colors.mutedForeground}
-              numberOfLines={1}
               decorativeForScreenReader
             />
           ) : null}

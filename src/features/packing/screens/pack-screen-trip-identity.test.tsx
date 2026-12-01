@@ -290,9 +290,12 @@ describe('PackScreen trip identity header (PW-TECH-001H-C)', () => {
     expect(
       tree!.root.findByProps({ accessibilityRole: 'header', children: 'Skiferie' }),
     ).toBeTruthy();
-    const decorativeRow = tree!.root.find(
-      (node) => node.props.accessibilityElementsHidden === true && node.props.importantForAccessibility === 'no-hide-descendants',
+    const hiddenFromScreenReader = tree!.root.findAll(
+      (node) =>
+        node.props.accessibilityElementsHidden === true &&
+        node.props.importantForAccessibility === 'no-hide-descendants',
     );
-    expect(decorativeRow).toBeDefined();
+    expect(hiddenFromScreenReader.length).toBeGreaterThanOrEqual(1);
+    expect(tree!.root.findByProps({ name: 'map-pin' })).toBeTruthy();
   });
 });

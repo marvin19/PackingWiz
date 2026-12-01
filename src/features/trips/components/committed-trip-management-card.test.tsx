@@ -55,6 +55,30 @@ function createPastTrip(overrides: Partial<TripLike> = {}) {
 describe('CommittedTripManagementCard', () => {
   const referenceDate = new Date('2026-09-04T12:00:00');
 
+  it('allows the destination subtitle to wrap instead of single-line truncation (A11Y-065)', () => {
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+    const trip = createPastTrip({
+      id: 'trip-lisbon-previous',
+      name: 'Lisbon City Break',
+      title: 'Lisbon City Break',
+      destination: createDestinationFromText('Lisbon', 'Portugal'),
+    });
+
+    act(() => {
+      tree = TestRenderer.create(
+        <CommittedTripManagementCard
+          trip={trip}
+          referenceDate={referenceDate}
+          onPress={jest.fn()}
+          onOpenMenu={jest.fn()}
+        />,
+      );
+    });
+
+    const location = tree!.root.findByProps({ children: 'Lisbon, Portugal' });
+    expect(location.props.numberOfLines).not.toBe(1);
+  });
+
   it('shows full destination subtitle for a distinct custom title', () => {
     let tree: TestRenderer.ReactTestRenderer | undefined;
 

@@ -3,6 +3,7 @@ import { normalizeTrip, primaryPackingListId, type TripLike } from '@/domain/tri
 import {
   buildCommittedTripManagementCardAccessibilityLabel,
   buildUpcomingTripCardAccessibilityLabel,
+  formatTripContextAccessibilityLabel,
 } from '@/features/trips/utils/trip-card-accessibility';
 
 function createTrip(overrides: Partial<TripLike> = {}) {
@@ -56,10 +57,25 @@ describe('trip card accessibility labels (PW-005A-B2)', () => {
 
   it('includes dates, travellers, duration and packing progress in the upcoming card label', () => {
     const label = buildUpcomingTripCardAccessibilityLabel(createTrip());
-    expect(label).toMatch(/^Open packing list,/);
-    expect(label).toContain('Hyttetur, Norefjell, Norway');
+    expect(label).toMatch(/^Open packing list, Hyttetur, Norefjell, Norway\./);
+    expect(label).toContain('Trip type: Vacation');
     expect(label).toContain('1 of 2 packed');
-    expect(label).toContain('Vacation');
+    expect(label).not.toMatch(/^Open packing list, Vacation\./);
+  });
+
+  it('announces multiple trip types after identity (A11Y-066)', () => {
+    const label = buildUpcomingTripCardAccessibilityLabel(
+      createTrip({ tripContext: ['Training', 'Vacation'] }),
+    );
+    expect(label).toContain('Open packing list, Hyttetur, Norefjell, Norway.');
+    expect(label).toContain('Trip types: Training, Vacation');
+  });
+
+  it('omits trip type prefix when context is empty', () => {
+    expect(formatTripContextAccessibilityLabel([])).toBe('');
+    const label = buildUpcomingTripCardAccessibilityLabel(createTrip({ tripContext: [] }));
+    expect(label).not.toContain('Trip type');
+    expect(label).not.toContain('Trip types');
   });
 
   it('includes progress on upcoming management cards only when requested', () => {

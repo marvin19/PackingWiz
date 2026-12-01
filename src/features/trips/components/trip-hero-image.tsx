@@ -15,16 +15,21 @@ type TripHeroImageProps = {
   trip: Trip;
   height?: number;
   compact?: boolean;
+  /**
+   * Fill the parent container (upcoming card adaptive hero). Applies only the light
+   * full-bleed tint — the card supplies a content-sized identity scrim.
+   */
+  fill?: boolean;
 };
 
-export function TripHeroImage({ trip, height = 160, compact = false }: TripHeroImageProps) {
+export function TripHeroImage({ trip, height = 160, compact = false, fill = false }: TripHeroImageProps) {
   const theme = useTheme();
   const source = getTripImageSource(trip);
   const typeIcon = getTripContextIcon(trip.tripContext[0]);
   const placeholderTint = getTripPlaceholderTint(trip);
 
   return (
-    <View style={[styles.container, { height }]}>
+    <View style={[styles.container, fill ? styles.fillContainer : { height }]}>
       {source ? (
         <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" />
       ) : (
@@ -41,7 +46,7 @@ export function TripHeroImage({ trip, height = 160, compact = false }: TripHeroI
       {!compact ? (
         <>
           <View style={styles.lightOverlay} />
-          <View style={styles.bottomOverlay} />
+          {fill ? null : <View style={styles.bottomOverlay} />}
         </>
       ) : null}
     </View>
@@ -52,6 +57,9 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     overflow: 'hidden',
+  },
+  fillContainer: {
+    ...StyleSheet.absoluteFill,
   },
   placeholderIconWrap: {
     flex: 1,
