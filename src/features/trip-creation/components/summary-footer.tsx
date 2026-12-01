@@ -48,14 +48,28 @@ export function SummaryFooter({
         onPress={onGenerate}
         style={({ pressed }) => [
           styles.primaryButton,
-          { backgroundColor: theme.colors.primary, opacity: pressed ? 0.92 : 1 },
+          {
+            backgroundColor: theme.colors.primary,
+            opacity: pressed ? 0.92 : 1,
+            paddingHorizontal: theme.spacing.xl,
+          },
         ]}>
-        <Feather name="star" size={20} color={theme.colors.primaryForeground} />
-        <AppText
-          variant="body"
-          style={{ color: theme.colors.primaryForeground, fontFamily: theme.fontFamilies.displayExtraBold }}>
-          {generateLabel}
-        </AppText>
+        <View style={styles.primaryButtonContent}>
+          <Feather
+            name="star"
+            size={20}
+            color={theme.colors.primaryForeground}
+            accessibilityElementsHidden
+          />
+          <AppText
+            variant="body"
+            style={[
+              styles.primaryButtonLabel,
+              { color: theme.colors.primaryForeground, fontFamily: theme.fontFamilies.displayExtraBold },
+            ]}>
+            {generateLabel}
+          </AppText>
+        </View>
       </Pressable>
 
       <Pressable
@@ -90,12 +104,28 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   primaryButton: {
-    flexDirection: 'row',
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
     borderRadius: 9999,
     paddingVertical: 14,
+    minHeight: 44,
+  },
+  primaryButtonContent: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: spacing.sm,
+    rowGap: spacing.xs,
+    width: '100%',
+    maxWidth: '100%',
+  },
+  primaryButtonLabel: {
+    flexShrink: 1,
+    flexGrow: 1,
+    minWidth: 0,
+    textAlign: 'center',
   },
   secondaryButton: {
     alignItems: 'center',
