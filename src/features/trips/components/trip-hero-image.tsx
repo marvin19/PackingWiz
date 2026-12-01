@@ -4,6 +4,10 @@ import { StyleSheet, View } from 'react-native';
 
 import type { Trip } from '@/domain/trip';
 import { getTripContextIcon } from '@/features/trips/utils/trip-context-icon';
+import {
+  TRIP_HERO_BOTTOM_OVERLAY_RGBA,
+  TRIP_HERO_LIGHT_OVERLAY_RGBA,
+} from '@/features/trips/utils/trip-hero-overlay';
 import { getTripImageSource, getTripPlaceholderTint } from '@/features/trips/utils/trip-image';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -57,7 +61,7 @@ const styles = StyleSheet.create({
   },
   lightOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(58, 63, 71, 0.05)',
+    backgroundColor: TRIP_HERO_LIGHT_OVERLAY_RGBA,
   },
   bottomOverlay: {
     position: 'absolute',
@@ -65,6 +69,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: '70%',
-    backgroundColor: 'rgba(58, 63, 71, 0.55)',
+    backgroundColor: TRIP_HERO_BOTTOM_OVERLAY_RGBA,
   },
 });

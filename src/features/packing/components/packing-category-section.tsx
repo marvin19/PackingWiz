@@ -64,7 +64,7 @@ export function PackingCategoryHeader({
   const titleColor = isImportant
     ? theme.colors.importantForeground
     : allPacked
-      ? theme.colors.success
+      ? theme.colors.successForeground
       : theme.colors.foreground;
 
   return (
@@ -90,7 +90,9 @@ export function PackingCategoryHeader({
           }}>
           {category}
         </AppText>
-        <AppText variant="caption" color={allPacked && !isImportant ? 'success' : 'mutedForeground'}>
+        <AppText
+          variant="caption"
+          color={allPacked && !isImportant ? 'successForeground' : 'mutedForeground'}>
           {packedCount}/{items.length}
         </AppText>
       </Pressable>

@@ -114,7 +114,7 @@ export function AppTextInput({
             ? theme.colors.destructive
             : focused
               ? theme.colors.primary
-              : theme.colors.border,
+              : theme.colors.controlBorder,
           color: theme.colors.foreground,
           fontFamily: theme.fontFamilies.sans,
         },

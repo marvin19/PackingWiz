@@ -75,7 +75,7 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
             <View style={styles.locationSubtitle}>
               <TripIdentityLocationRow
                 locationLine={locationLine}
-                pinColor="rgba(255,255,255,0.85)"
+                pinColor="#FFFFFF"
                 textStyle={styles.countryText}
                 numberOfLines={2}
               />
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   countryText: {
-    color: 'rgba(255,255,255,0.85)',
+    color: '#FFFFFF',
   },
   body: {
     padding: 16,

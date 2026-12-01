@@ -77,7 +77,7 @@ export function PackingItemRow({
         styles.checkButton,
         !hasSecondaryContent && styles.checkButtonSingleLine,
         {
-          borderColor: checkboxChecked ? theme.colors.success : theme.colors.border,
+          borderColor: checkboxChecked ? theme.colors.success : theme.colors.controlBorder,
           backgroundColor: checkboxChecked ? theme.colors.success : theme.colors.card,
         },
       ]}>
@@ -92,10 +92,7 @@ export function PackingItemRow({
   const rowSurfaceStyle = readOnly
     ? { backgroundColor: theme.colors.muted }
     : item.packed
-      ? {
-          backgroundColor: theme.colors.muted,
-          opacity: 0.92,
-        }
+      ? { backgroundColor: theme.colors.muted }
       : null;
 
   return (
@@ -124,7 +121,7 @@ export function PackingItemRow({
               {
                 borderColor: checkboxChecked
                   ? theme.colors.success
-                  : theme.colors.border,
+                  : theme.colors.controlBorder,
                 backgroundColor: checkboxChecked
                   ? theme.colors.success
                   : theme.colors.card,

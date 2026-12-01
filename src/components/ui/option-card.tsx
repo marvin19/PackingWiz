@@ -27,7 +27,7 @@ export function OptionCard({ label, icon, selected, onPress, compact = false }: 
         compact && styles.cardCompact,
         {
           backgroundColor: selected ? theme.colors.accent : theme.colors.card,
-          borderColor: selected ? theme.colors.primary : theme.colors.border,
+          borderColor: selected ? theme.colors.primary : theme.colors.controlBorder,
         },
         pressed && styles.pressed,
       ]}>

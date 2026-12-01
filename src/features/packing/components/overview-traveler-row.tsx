@@ -52,7 +52,7 @@ export function OverviewTravelerRow({ progress }: OverviewTravelerRowProps) {
             variant="caption"
             style={{
               fontFamily: theme.fontFamilies.sansSemiBold,
-              color: done ? theme.colors.success : theme.colors.mutedForeground,
+              color: done ? theme.colors.successForeground : theme.colors.mutedForeground,
             }}>
             {progress.packed}/{progress.total}
           </AppText>

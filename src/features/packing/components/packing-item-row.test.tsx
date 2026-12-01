@@ -1,4 +1,5 @@
 import React from 'react';
+import { View } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import type { PackingItem } from '@/domain/packing-item';
@@ -161,6 +162,84 @@ describe('PackingItemRow read-only (PW-004E-B)', () => {
       tree!.root.findByProps({ accessibilityLabel: 'Rain jacket, to buy, not purchased' }).props
         .accessibilityRole,
     ).toBe('text');
+  });
+});
+
+describe('PackingItemRow contrast tokens (PW-005A-C3)', () => {
+  it('uses controlBorder for unchecked checkboxes', async () => {
+    const { theme } = jest.requireActual('@/theme') as typeof import('@/theme');
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    await act(async () => {
+      tree = TestRenderer.create(
+        <PackingItemRow
+          item={{ ...baseItem, packed: false }}
+          travelers={[]}
+          checkboxIntent="packed"
+          onCheckboxPress={jest.fn()}
+          onOpenSettings={jest.fn()}
+        />,
+      );
+    });
+
+    const checkbox = tree!.root.find((node) => node.props.accessibilityRole === 'checkbox');
+    const checkboxStyle = [checkbox.props.style].flat();
+    expect(
+      checkboxStyle.some(
+        (entry) =>
+          entry &&
+          typeof entry === 'object' &&
+          'borderColor' in entry &&
+          entry.borderColor === theme.colors.controlBorder,
+      ),
+    ).toBe(true);
+  });
+
+  it('omits row-level opacity on packed editable rows', async () => {
+    const { theme } = jest.requireActual('@/theme') as typeof import('@/theme');
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    await act(async () => {
+      tree = TestRenderer.create(
+        <PackingItemRow
+          item={{ ...baseItem, packed: true }}
+          travelers={[]}
+          checkboxIntent="packed"
+          onCheckboxPress={jest.fn()}
+          onOpenSettings={jest.fn()}
+        />,
+      );
+    });
+
+    const checkbox = tree!.root.find((node) => node.props.accessibilityRole === 'checkbox');
+    let rowSurface = checkbox.parent;
+    while (rowSurface && rowSurface.type !== View) {
+      rowSurface = rowSurface.parent;
+    }
+    while (rowSurface) {
+      const styles = [rowSurface.props.style].flat();
+      const hasMutedBackground = styles.some(
+        (entry) =>
+          entry &&
+          typeof entry === 'object' &&
+          'backgroundColor' in entry &&
+          entry.backgroundColor === theme.colors.muted,
+      );
+      if (hasMutedBackground) {
+        expect(
+          styles.some(
+            (entry) =>
+              entry &&
+              typeof entry === 'object' &&
+              'opacity' in entry &&
+              entry.opacity === 0.92,
+          ),
+        ).toBe(false);
+        return;
+      }
+      rowSurface = rowSurface.parent;
+    }
+    throw new Error('Expected packed row surface with muted background');
   });
 });
 

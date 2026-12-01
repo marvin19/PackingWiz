@@ -23,7 +23,7 @@ export function RadioRow({ label, selected, onPress }: RadioRowProps) {
         styles.row,
         {
           backgroundColor: selected ? theme.colors.accent : theme.colors.card,
-          borderColor: selected ? theme.colors.primary : theme.colors.border,
+          borderColor: selected ? theme.colors.primary : theme.colors.controlBorder,
         },
         pressed && styles.pressed,
       ]}>
@@ -34,7 +34,7 @@ export function RadioRow({ label, selected, onPress }: RadioRowProps) {
         style={[
           styles.radio,
           {
-            borderColor: selected ? theme.colors.primary : theme.colors.border,
+            borderColor: selected ? theme.colors.primary : theme.colors.controlBorder,
             backgroundColor: selected ? theme.colors.primary : 'transparent',
           },
         ]}>

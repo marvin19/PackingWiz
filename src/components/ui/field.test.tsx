@@ -9,6 +9,33 @@ jest.mock('@/hooks/use-theme', () => {
 });
 
 describe('Field', () => {
+  it('uses controlBorder for default input outlines', () => {
+    const { theme } = jest.requireActual('@/theme') as typeof import('@/theme');
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <Field label="Name">
+          <AppTextInput value="" onChangeText={jest.fn()} />
+        </Field>,
+      );
+    });
+
+    const input = tree!.root.find(
+      (node) => node.props.accessibilityLabel === 'Name' && node.props.value !== undefined,
+    );
+    const flatStyle = [input!.props.style].flat();
+    expect(
+      flatStyle.some(
+        (entry) =>
+          entry &&
+          typeof entry === 'object' &&
+          'borderColor' in entry &&
+          entry.borderColor === theme.colors.controlBorder,
+      ),
+    ).toBe(true);
+  });
+
   it('associates required labels with AppTextInput via accessibilityLabelledBy', () => {
     let tree: TestRenderer.ReactTestRenderer | undefined;
 

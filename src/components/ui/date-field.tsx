@@ -167,7 +167,7 @@ function applyWebInputTheme(input: HTMLInputElement, colors: Record<ColorToken, 
     width: '100%',
     minHeight: '48px',
     borderRadius: '16px',
-    border: `1px solid ${colors.border}`,
+    border: `1px solid ${colors.controlBorder}`,
     backgroundColor: colors.card,
     padding: '12px 14px',
     fontSize: '14px',
@@ -225,7 +225,7 @@ function IosDateField({ label, value, onChange, minimumDate, maximumDate, requir
             styles.button,
             {
               backgroundColor: theme.colors.card,
-              borderColor: theme.colors.border,
+              borderColor: theme.colors.controlBorder,
             },
             pressed && styles.pressed,
           ]}>
@@ -262,7 +262,7 @@ function IosDateField({ label, value, onChange, minimumDate, maximumDate, requir
           styles.iosPickerShell,
           {
             backgroundColor: theme.colors.card,
-            borderColor: theme.colors.border,
+            borderColor: theme.colors.controlBorder,
           },
         ]}>
         <DateTimePicker
@@ -323,7 +323,7 @@ function AndroidDateField({ label, value, onChange, minimumDate, maximumDate, re
           styles.button,
           {
             backgroundColor: theme.colors.card,
-            borderColor: theme.colors.border,
+            borderColor: theme.colors.controlBorder,
           },
           pressed && styles.pressed,
         ]}>

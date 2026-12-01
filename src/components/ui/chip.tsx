@@ -23,7 +23,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
         styles.chip,
         {
           backgroundColor: selected ? theme.colors.primary : theme.colors.card,
-          borderColor: selected ? theme.colors.primary : theme.colors.border,
+          borderColor: selected ? theme.colors.primary : theme.colors.controlBorder,
         },
         pressed && styles.pressed,
       ]}>
