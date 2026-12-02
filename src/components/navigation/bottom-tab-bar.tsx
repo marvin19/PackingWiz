@@ -81,6 +81,9 @@ export function BottomTabBar({ state, navigateToTab }: BottomTabBarProps) {
     },
   ];
 
+  const tabPressableStyle =
+    Platform.OS === 'ios' ? ([styles.tab, styles.tabIos] as const) : styles.tab;
+
   const renderRoute = (route: (typeof state.routes)[number], index: number) => {
     const tab = TABS.find((entry) => entry.routeName === route.name) ?? TABS[0];
     const isFocused = state.index === index;
@@ -96,7 +99,7 @@ export function BottomTabBar({ state, navigateToTab }: BottomTabBarProps) {
         {...tabDestinationAccessibilityProps({ isCurrent: isFocused })}
         accessibilityLabel={tab.label}
         onPress={isWeb ? undefined : onPress}
-        style={styles.tab}>
+        style={tabPressableStyle}>
         <TabDestinationVisual tab={tab} isFocused={isFocused} hideLabelFromAccessibility={isWeb} />
       </Pressable>
     );
@@ -108,7 +111,7 @@ export function BottomTabBar({ state, navigateToTab }: BottomTabBarProps) {
           {...tabDestinationAccessibilityProps({ isCurrent: isFocused })}
           accessibilityLabel={tab.label}
           onPress={onPress}
-          style={styles.tab}>
+          style={tabPressableStyle}>
           <TabDestinationVisual tab={tab} isFocused={isFocused} hideLabelFromAccessibility={false} />
         </Pressable>
       );
@@ -167,6 +170,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingVertical: 6,
+  },
+  tabIos: {
+    paddingBottom: 0,
   },
   iconPill: {
     width: 56,

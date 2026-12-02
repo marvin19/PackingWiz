@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import { BottomTabBar } from '@/components/navigation/bottom-tab-bar';
@@ -42,7 +42,7 @@ const routes = [
   { key: 'profile', name: 'profile' },
 ] as const;
 
-function renderBar(platform: 'ios' | 'web', focusedIndex: number) {
+function renderBar(platform: 'ios' | 'android' | 'web', focusedIndex: number) {
   Object.defineProperty(Platform, 'OS', { configurable: true, value: platform });
   let tree: TestRenderer.ReactTestRenderer | undefined;
 
@@ -161,6 +161,44 @@ describe('BottomTabBar semantics (PW-005A-B6F)', () => {
         (node) => typeof node.type === 'string' && node.props.accessibilityRole === 'listitem',
       ),
     ).toHaveLength(3);
+  });
+
+  it('uses asymmetric tab padding on iOS to reduce label bottom whitespace', () => {
+    const tree = renderBar('ios', 0);
+    const homeTab = nativeTabPressables(tree).find((node) => node.props.accessibilityLabel === 'Home');
+    expect(homeTab).toBeTruthy();
+    const tabStyle = StyleSheet.flatten(homeTab!.props.style);
+    expect(tabStyle?.paddingVertical).toBe(6);
+    expect(tabStyle?.paddingBottom).toBe(0);
+  });
+
+  it('keeps symmetric tab padding on Android and Web', () => {
+    for (const platform of ['android', 'web'] as const) {
+      const tree = renderBar(platform, 0);
+      const tab =
+        platform === 'web'
+          ? tree.root
+              .findAll((node) => node.props.accessibilityLabel === 'Home')
+              .find((node) => node.props.style != null)
+          : nativeTabPressables(tree).find((node) => node.props.accessibilityLabel === 'Home');
+      const tabStyle = StyleSheet.flatten(tab!.props.style);
+      expect(tabStyle?.paddingVertical).toBe(6);
+      expect(tabStyle?.paddingBottom).toBeUndefined();
+    }
+  });
+
+  it('keeps safe-area-aware container padding on native', () => {
+    const tree = renderBar('ios', 0);
+    const container = tree.root.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        node.props.style != null &&
+        StyleSheet.flatten(node.props.style)?.paddingTop === 6 &&
+        StyleSheet.flatten(node.props.style)?.flexDirection === 'row',
+    )[0];
+    expect(container).toBeTruthy();
+    const containerStyle = StyleSheet.flatten(container!.props.style);
+    expect(containerStyle?.paddingBottom).toBe(8);
   });
 
   it('renders Web anchors for inactive tabs and aria-current for the active tab', () => {
