@@ -26,6 +26,18 @@ const TABS: TabDefinition[] = [
   { routeName: 'profile', label: 'Profile', icon: 'user', href: '/(tabs)/profile' },
 ];
 
+const IOS_BOTTOM_INSET_COMPACT_OFFSET = 10;
+
+export function bottomTabBarContainerPaddingBottom(
+  insetBottom: number,
+  minimumSpacing: number,
+  platform: typeof Platform.OS = Platform.OS,
+): number {
+  const insetForPadding =
+    platform === 'ios' ? insetBottom - IOS_BOTTOM_INSET_COMPACT_OFFSET : insetBottom;
+  return Math.max(insetForPadding, minimumSpacing);
+}
+
 const DECORATIVE_ICON_ACCESSIBILITY = {
   accessible: false as const,
   importantForAccessibility: 'no' as const,
@@ -77,7 +89,7 @@ export function BottomTabBar({ state, navigateToTab }: BottomTabBarProps) {
     {
       backgroundColor: theme.colors.card,
       borderTopColor: theme.colors.border,
-      paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
+      paddingBottom: bottomTabBarContainerPaddingBottom(insets.bottom, theme.spacing.sm),
     },
   ];
 

@@ -2,14 +2,19 @@ import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
-import { BottomTabBar } from '@/components/navigation/bottom-tab-bar';
+import {
+  BottomTabBar,
+  bottomTabBarContainerPaddingBottom,
+} from '@/components/navigation/bottom-tab-bar';
 
 jest.mock('@expo/vector-icons', () => ({
   Feather: 'Feather',
 }));
 
+const mockUseSafeAreaInsets = jest.fn(() => ({ top: 0, bottom: 0, left: 0, right: 0 }));
+
 jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  useSafeAreaInsets: () => mockUseSafeAreaInsets(),
 }));
 
 jest.mock('@/hooks/use-theme', () => {
@@ -83,6 +88,7 @@ describe('BottomTabBar semantics (PW-005A-B6F)', () => {
 
   afterEach(() => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
+    mockUseSafeAreaInsets.mockReturnValue({ top: 0, bottom: 0, left: 0, right: 0 });
   });
 
   it('renders native destinations without list wrappers', () => {
@@ -187,7 +193,9 @@ describe('BottomTabBar semantics (PW-005A-B6F)', () => {
     }
   });
 
-  it('keeps safe-area-aware container padding on native', () => {
+  it('applies compact iOS container padding for typical home-indicator inset', () => {
+    expect(bottomTabBarContainerPaddingBottom(34, 8, 'ios')).toBe(24);
+    mockUseSafeAreaInsets.mockReturnValue({ top: 0, bottom: 34, left: 0, right: 0 });
     const tree = renderBar('ios', 0);
     const container = tree.root.findAll(
       (node) =>
@@ -197,8 +205,41 @@ describe('BottomTabBar semantics (PW-005A-B6F)', () => {
         StyleSheet.flatten(node.props.style)?.flexDirection === 'row',
     )[0];
     expect(container).toBeTruthy();
-    const containerStyle = StyleSheet.flatten(container!.props.style);
-    expect(containerStyle?.paddingBottom).toBe(8);
+    expect(StyleSheet.flatten(container!.props.style)?.paddingBottom).toBe(24);
+  });
+
+  it('keeps iOS container minimum padding when inset is zero', () => {
+    expect(bottomTabBarContainerPaddingBottom(0, 8, 'ios')).toBe(8);
+    const tree = renderBar('ios', 0);
+    const container = tree.root.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        node.props.style != null &&
+        StyleSheet.flatten(node.props.style)?.paddingTop === 6 &&
+        StyleSheet.flatten(node.props.style)?.flexDirection === 'row',
+    )[0];
+    expect(container).toBeTruthy();
+    expect(StyleSheet.flatten(container!.props.style)?.paddingBottom).toBe(8);
+  });
+
+  it('keeps full safe-area padding on Android and Web', () => {
+    expect(bottomTabBarContainerPaddingBottom(34, 8, 'android')).toBe(34);
+    expect(bottomTabBarContainerPaddingBottom(34, 8, 'web')).toBe(34);
+    mockUseSafeAreaInsets.mockReturnValue({ top: 0, bottom: 34, left: 0, right: 0 });
+    for (const platform of ['android', 'web'] as const) {
+      const tree = renderBar(platform, 0);
+      const container =
+        platform === 'web'
+          ? tree.root.findByProps({ accessibilityRole: 'navigation' })
+          : tree.root.findAll(
+              (node) =>
+                typeof node.type === 'string' &&
+                node.props.style != null &&
+                StyleSheet.flatten(node.props.style)?.paddingTop === 6 &&
+                StyleSheet.flatten(node.props.style)?.flexDirection === 'row',
+            )[0];
+      expect(StyleSheet.flatten(container.props.style)?.paddingBottom).toBe(34);
+    }
   });
 
   it('renders Web anchors for inactive tabs and aria-current for the active tab', () => {
