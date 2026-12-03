@@ -20,6 +20,7 @@ import {
   TRIP_HERO_MIN_HEIGHT,
 } from '@/features/trips/utils/trip-hero-overlay';
 import { useTheme } from '@/hooks/use-theme';
+import { readPressableInteractionState } from '@/lib/web-focus';
 import { cardShadow } from '@/theme/shadows';
 
 type UpcomingTripCardProps = {
@@ -30,6 +31,8 @@ type UpcomingTripCardProps = {
 function tripContextBadgeLabel(trip: Trip): string {
   return trip.tripContext[0] ?? 'Trip';
 }
+
+const CARD_BORDER_RADIUS = 24;
 
 export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
   const theme = useTheme();
@@ -44,15 +47,19 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
       accessibilityRole="button"
       accessibilityLabel={buildUpcomingTripCardAccessibilityLabel(trip)}
       onPress={() => onPress(trip.id)}
-      style={({ pressed }) => [
-        styles.card,
-        {
-          backgroundColor: theme.colors.card,
-          borderColor: theme.colors.border,
-          ...cardShadow(theme.colors.foreground),
-        },
-        pressed && styles.pressed,
-      ]}>
+      style={(state) => {
+        const { pressed } = readPressableInteractionState(state);
+        return [
+          styles.card,
+          {
+            backgroundColor: theme.colors.card,
+            borderColor: theme.colors.border,
+            ...cardShadow(theme.colors.foreground),
+          },
+          pressed && styles.pressed,
+        ];
+      }}>
+      <View style={styles.cardClip}>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -125,6 +132,7 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
           <ProgressBar value={stats.pct} decorativeForScreenReader />
         </View>
       </View>
+      </View>
     </Pressable>
   );
 }
@@ -132,7 +140,10 @@ export function UpcomingTripCard({ trip, onPress }: UpcomingTripCardProps) {
 const styles = StyleSheet.create({
   card: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 24,
+    borderRadius: CARD_BORDER_RADIUS,
+  },
+  cardClip: {
+    borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',
   },
   pressed: {

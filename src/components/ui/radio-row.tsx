@@ -1,6 +1,9 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useRef } from 'react';
+import type { ComponentRef } from 'react';
+import { type PressableProps, StyleSheet, View } from 'react-native';
 
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -8,17 +11,42 @@ type RadioRowProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
+  tabIndex?: PressableProps['tabIndex'];
+  onFocus?: PressableProps['onFocus'];
+  onKeyDown?: PressableProps['onKeyDown'];
+  nativeRef?: (node: ComponentRef<typeof FocusablePressable> | null) => void;
 };
 
-export function RadioRow({ label, selected, onPress }: RadioRowProps) {
+export function RadioRow({
+  label,
+  selected,
+  onPress,
+  tabIndex,
+  onFocus,
+  onKeyDown,
+  nativeRef,
+}: RadioRowProps) {
   const theme = useTheme();
+  const pressableRef = useRef<ComponentRef<typeof FocusablePressable> | null>(null);
+  const assignRef = useCallback(
+    (node: ComponentRef<typeof FocusablePressable> | null) => {
+      pressableRef.current = node;
+      nativeRef?.(node);
+    },
+    [nativeRef],
+  );
 
   return (
-    <Pressable
+    <FocusablePressable
+      ref={assignRef}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
+      tabIndex={tabIndex}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
+      focusRingRadius={16}
       style={({ pressed }) => [
         styles.row,
         {
@@ -40,7 +68,7 @@ export function RadioRow({ label, selected, onPress }: RadioRowProps) {
         ]}>
         {selected ? <Feather name="check" size={12} color={theme.colors.primaryForeground} /> : null}
       </View>
-    </Pressable>
+    </FocusablePressable>
   );
 }
 

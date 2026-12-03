@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import { createDestinationFromText } from '@/domain/destination';
@@ -10,6 +10,8 @@ import {
   TRIP_HERO_IDENTITY_SCRIM_MIN_HEIGHT,
   TRIP_HERO_MIN_HEIGHT,
 } from '@/features/trips/utils/trip-hero-overlay';
+import { buildWebGlobalFocusStylesheet } from '@/lib/web-global-focus-styles';
+import { flattenPressableStyle, setTestKeyboardFocusModality } from '@/lib/web-keyboard-focus-ring';
 
 jest.mock('@expo/vector-icons', () => ({
   Feather: 'Feather',
@@ -60,6 +62,12 @@ function createTripForCard(overrides: Partial<TripLike> = {}) {
 }
 
 describe('UpcomingTripCard', () => {
+  const originalPlatform = Platform.OS;
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
+    setTestKeyboardFocusModality(false);
+  });
   it('shows custom trip name with destination place under the pin', () => {
     let tree: TestRenderer.ReactTestRenderer | undefined;
 
@@ -141,6 +149,42 @@ describe('UpcomingTripCard', () => {
         }),
     );
     expect(metaRow).toBeTruthy();
+  });
+
+  it('keeps overflow clipping off the focus host and applies a web keyboard focus ring', () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+    const { theme } = jest.requireActual('@/theme') as typeof import('@/theme');
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <UpcomingTripCard trip={createTripForCard()} onPress={jest.fn()} />,
+      );
+    });
+
+    const cardButton = tree!.root.find(
+      (node) =>
+        node.props.accessibilityRole === 'button' &&
+        typeof node.props.accessibilityLabel === 'string' &&
+        node.props.accessibilityLabel.startsWith('Open packing list'),
+    )!;
+    const restingStyle = flattenPressableStyle(cardButton.props.style, {
+      pressed: false,
+      focused: false,
+    });
+    expect(restingStyle?.overflow).toBeUndefined();
+
+    expect(cardButton.props.dataSet).toBeUndefined();
+    expect(buildWebGlobalFocusStylesheet()).toContain(theme.colors.focusRing);
+
+    const clipWrap = tree!.root.findAll(
+      (node) =>
+        node.props.style != null && StyleSheet.flatten(node.props.style)?.overflow === 'hidden',
+    );
+    expect(clipWrap.length).toBeGreaterThan(0);
+    expect(clipWrap.some((node) => StyleSheet.flatten(node.props.style)?.borderRadius === 24)).toBe(
+      true,
+    );
   });
 
   it('uses an adaptive hero column with a content-sized contrast scrim (PW-005A-D4A / A11Y-058)', () => {

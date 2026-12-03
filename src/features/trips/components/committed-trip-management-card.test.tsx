@@ -1,9 +1,12 @@
 import React from 'react';
+import { Platform, StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import { createDestinationFromText } from '@/domain/destination';
 import { normalizeTrip, primaryPackingListId, type TripLike } from '@/domain/trip-compatibility';
 import { CommittedTripManagementCard } from '@/features/trips/components/committed-trip-management-card';
+import { buildWebGlobalFocusStylesheet } from '@/lib/web-global-focus-styles';
+import { setTestKeyboardFocusModality } from '@/lib/web-keyboard-focus-ring';
 
 jest.mock('@expo/vector-icons', () => ({
   Feather: 'Feather',
@@ -54,6 +57,12 @@ function createPastTrip(overrides: Partial<TripLike> = {}) {
 
 describe('CommittedTripManagementCard', () => {
   const referenceDate = new Date('2026-09-04T12:00:00');
+  const originalPlatform = Platform.OS;
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
+    setTestKeyboardFocusModality(false);
+  });
 
   it('allows the destination subtitle to wrap instead of single-line truncation (A11Y-065)', () => {
     let tree: TestRenderer.ReactTestRenderer | undefined;
@@ -161,6 +170,44 @@ describe('CommittedTripManagementCard', () => {
         node.props.accessibilityLabel.startsWith('View trip, Chamonix, France'),
     );
     expect(mainButton).toBeTruthy();
+  });
+
+  it('does not clip focus on the card shell and styles independent web focus rings', () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+    const { theme } = jest.requireActual('@/theme') as typeof import('@/theme');
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <CommittedTripManagementCard
+          trip={createPastTrip()}
+          referenceDate={referenceDate}
+          onPress={jest.fn()}
+          onOpenMenu={jest.fn()}
+        />,
+      );
+    });
+
+    const shell = tree!.root.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        node.props.style != null &&
+        StyleSheet.flatten(node.props.style)?.flexDirection === 'row',
+    )[0];
+    expect(shell).toBeTruthy();
+    expect(StyleSheet.flatten(shell!.props.style)?.overflow).toBeUndefined();
+
+    const mainButton = tree!.root.find(
+      (node) =>
+        typeof node.props.accessibilityLabel === 'string' &&
+        node.props.accessibilityLabel.startsWith('View trip, Skiferie, Chamonix, France'),
+    )!;
+    const menuButton = tree!.root.findByProps({ accessibilityLabel: 'Trip options for Skiferie' });
+
+    expect(mainButton.props.dataSet).toEqual({ pwFocusVariant: 'inset' });
+    expect(menuButton.props.dataSet).toEqual({ pwFocusAction: 'menu' });
+    expect(buildWebGlobalFocusStylesheet()).toContain('[data-pw-focus-variant="inset"]:focus-visible');
+    expect(buildWebGlobalFocusStylesheet()).toContain(theme.colors.focusRing);
   });
 
   it('keeps card open and overflow menu as separate press targets', () => {

@@ -59,6 +59,27 @@ describe('theme color contrast (PW-005A-C2 / C3)', () => {
     expect(contrastRatio(colors.primary, colors.card)).toBeGreaterThanOrEqual(UI_GRAPHICAL_MIN);
   });
 
+  describe('focusRing keyboard indicators (PW-005A-E4)', () => {
+    const surfaces = {
+      background: colors.background,
+      card: colors.card,
+      muted: colors.muted,
+      accent: colors.accent,
+    } as const;
+
+    for (const [name, bg] of Object.entries(surfaces)) {
+      it(`focusRing meets ${UI_GRAPHICAL_MIN}:1 on ${name}`, () => {
+        expect(contrastRatio(colors.focusRing, bg)).toBeGreaterThanOrEqual(UI_GRAPHICAL_MIN);
+      });
+    }
+
+    it(`focusRingOnPrimary meets ${UI_GRAPHICAL_MIN}:1 on primary`, () => {
+      expect(contrastRatio(colors.focusRingOnPrimary, colors.primary)).toBeGreaterThanOrEqual(
+        UI_GRAPHICAL_MIN,
+      );
+    });
+  });
+
   describe('controlBorder interactive outlines (PW-005A-C3 / C4)', () => {
     it(`meets ${UI_GRAPHICAL_MIN}:1 on card`, () => {
       expect(contrastRatio(colors.controlBorder, colors.card)).toBeGreaterThanOrEqual(

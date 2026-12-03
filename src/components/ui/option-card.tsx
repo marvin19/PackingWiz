@@ -1,6 +1,9 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useRef } from 'react';
+import type { ComponentRef } from 'react';
+import { type PressableProps, StyleSheet, View } from 'react-native';
 
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
 import type { TripFeatherIcon } from '@/features/trips/utils/trip-type-icon';
@@ -11,17 +14,44 @@ type OptionCardProps = {
   selected: boolean;
   onPress: () => void;
   compact?: boolean;
+  tabIndex?: PressableProps['tabIndex'];
+  onFocus?: PressableProps['onFocus'];
+  onKeyDown?: PressableProps['onKeyDown'];
+  nativeRef?: (node: ComponentRef<typeof FocusablePressable> | null) => void;
 };
 
-export function OptionCard({ label, icon, selected, onPress, compact = false }: OptionCardProps) {
+export function OptionCard({
+  label,
+  icon,
+  selected,
+  onPress,
+  compact = false,
+  tabIndex,
+  onFocus,
+  onKeyDown,
+  nativeRef,
+}: OptionCardProps) {
   const theme = useTheme();
+  const pressableRef = useRef<ComponentRef<typeof FocusablePressable> | null>(null);
+  const assignRef = useCallback(
+    (node: ComponentRef<typeof FocusablePressable> | null) => {
+      pressableRef.current = node;
+      nativeRef?.(node);
+    },
+    [nativeRef],
+  );
 
   return (
-    <Pressable
+    <FocusablePressable
+      ref={assignRef}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
+      tabIndex={tabIndex}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
+      focusRingRadius={16}
       style={({ pressed }) => [
         styles.card,
         compact && styles.cardCompact,
@@ -47,7 +77,7 @@ export function OptionCard({ label, icon, selected, onPress, compact = false }: 
       <AppText variant="bodySmall" numberOfLines={2} style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
         {label}
       </AppText>
-    </Pressable>
+    </FocusablePressable>
   );
 }
 

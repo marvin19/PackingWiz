@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
 import { cardShadow } from '@/theme/shadows';
@@ -13,10 +14,11 @@ export function PlanNewTripCta({ onPress }: PlanNewTripCtaProps) {
   const theme = useTheme();
 
   return (
-    <Pressable
+    <FocusablePressable
       accessibilityRole="button"
       accessibilityLabel="Plan a new trip"
       onPress={onPress}
+      focusRingRadius={16}
       style={({ pressed }) => [
         styles.container,
         {
@@ -43,7 +45,7 @@ export function PlanNewTripCta({ onPress }: PlanNewTripCtaProps) {
         </AppText>
       </View>
       <Feather name="arrow-right" size={20} color={`${theme.colors.primaryForeground}CC`} />
-    </Pressable>
+    </FocusablePressable>
   );
 }
 

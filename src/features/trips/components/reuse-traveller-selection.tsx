@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
 import { packingProfileListStyles } from '@/features/trip-creation/components/packing-profile-list-styles';
 import type { ReuseTripTravellerRow } from '@/features/trips/utils/reuse-trip-view-model';
@@ -30,11 +31,13 @@ export function ReuseTravellerSelection({
 
         return (
           <AccessibleListItem key={row.listId}>
-          <Pressable
+          <FocusablePressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: selected }}
             accessibilityLabel={row.label}
             onPress={() => onToggle(row.listId)}
+            webToggleOnSpace
+            focusRingRadius={16}
             style={({ pressed }) => [
               packingProfileListStyles.row,
               {
@@ -62,7 +65,7 @@ export function ReuseTravellerSelection({
               style={{ flex: 1, fontFamily: theme.fontFamilies.sansSemiBold }}>
               {row.label}
             </AppText>
-          </Pressable>
+          </FocusablePressable>
           </AccessibleListItem>
         );
       })}

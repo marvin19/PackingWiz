@@ -13,6 +13,7 @@ import {
   buildPackingItemSummaryAccessibilityLabel,
   packingItemCheckboxCheckedState,
 } from '@/features/packing/utils/packing-item-accessibility';
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { hitSlopToMinTouchTarget } from '@/lib/compact-touch-target';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -109,12 +110,14 @@ export function PackingItemRow({
         {readOnly ? (
           statusIndicator
         ) : (
-          <Pressable
+          <FocusablePressable
             accessibilityRole="checkbox"
             accessibilityLabel={checkboxLabel}
             accessibilityState={{ checked: checkboxChecked }}
             hitSlop={packingCheckboxHitSlop}
             onPress={() => onCheckboxPress(item.id)}
+            webToggleOnSpace
+            focusRingRadius={8}
             style={[
               styles.checkButton,
               !hasSecondaryContent && styles.checkButtonSingleLine,
@@ -134,7 +137,7 @@ export function PackingItemRow({
                 color={theme.colors.primaryForeground}
               />
             ) : null}
-          </Pressable>
+          </FocusablePressable>
         )}
 
         <View

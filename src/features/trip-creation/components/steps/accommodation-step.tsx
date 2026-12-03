@@ -11,6 +11,7 @@ import type { AccommodationId, LaundryOption } from '@/domain/trip';
 import type { TripDraft } from '@/domain/trip-draft';
 import { getAccommodationIcon } from '@/features/trip-creation/utils/catalog-icons';
 import { useTheme } from '@/hooks/use-theme';
+import { useWebRadioGroup } from '@/lib/web-radio-group';
 
 type AccommodationStepProps = {
   draft: TripDraft;
@@ -24,6 +25,18 @@ export function AccommodationStep({
   onSelectLaundry,
 }: AccommodationStepProps) {
   const theme = useTheme();
+  const accommodationIds = ACCOMMODATIONS.map((entry) => entry.id);
+  const laundryIds = LAUNDRY_OPTIONS.map((entry) => entry.id);
+  const accommodationRadioGroup = useWebRadioGroup({
+    optionIds: accommodationIds,
+    selectedId: draft.accommodation,
+    onSelect: onSelectAccommodation,
+  });
+  const laundryRadioGroup = useWebRadioGroup({
+    optionIds: laundryIds,
+    selectedId: draft.laundry,
+    onSelect: onSelectLaundry,
+  });
 
   return (
     <View style={styles.container}>
@@ -38,17 +51,25 @@ export function AccommodationStep({
         <View
           style={styles.grid}
           {...choiceGroupAccessibilityProps('Accommodation')}
-          accessibilityLabelledBy="accommodation-group-label">
-          {ACCOMMODATIONS.map((accommodation) => (
-            <OptionCard
-              key={accommodation.id}
-              compact
-              label={accommodation.label}
-              icon={getAccommodationIcon(accommodation.id)}
-              selected={draft.accommodation === accommodation.id}
-              onPress={() => onSelectAccommodation(accommodation.id)}
-            />
-          ))}
+          accessibilityLabelledBy="accommodation-group-label"
+        >
+          {ACCOMMODATIONS.map((accommodation) => {
+            const webProps = accommodationRadioGroup?.getOptionProps(accommodation.id);
+            return (
+              <OptionCard
+                key={accommodation.id}
+                compact
+                label={accommodation.label}
+                icon={getAccommodationIcon(accommodation.id)}
+                selected={draft.accommodation === accommodation.id}
+                onPress={() => onSelectAccommodation(accommodation.id)}
+                tabIndex={webProps?.tabIndex}
+                onFocus={webProps?.onFocus}
+                onKeyDown={webProps?.onKeyDown}
+                nativeRef={webProps?.nativeRef}
+              />
+            );
+          })}
         </View>
       </View>
 
@@ -69,16 +90,24 @@ export function AccommodationStep({
         <AccessibleList
           style={styles.radioList}
           {...choiceGroupAccessibilityProps('Laundry options')}
-          accessibilityLabelledBy="laundry-group-label">
-          {LAUNDRY_OPTIONS.map((option) => (
-            <AccessibleListItem key={option.id}>
-              <RadioRow
-                label={option.label}
-                selected={draft.laundry === option.id}
-                onPress={() => onSelectLaundry(option.id)}
-              />
-            </AccessibleListItem>
-          ))}
+          accessibilityLabelledBy="laundry-group-label"
+        >
+          {LAUNDRY_OPTIONS.map((option) => {
+            const webProps = laundryRadioGroup?.getOptionProps(option.id);
+            return (
+              <AccessibleListItem key={option.id}>
+                <RadioRow
+                  label={option.label}
+                  selected={draft.laundry === option.id}
+                  onPress={() => onSelectLaundry(option.id)}
+                  tabIndex={webProps?.tabIndex}
+                  onFocus={webProps?.onFocus}
+                  onKeyDown={webProps?.onKeyDown}
+                  nativeRef={webProps?.nativeRef}
+                />
+              </AccessibleListItem>
+            );
+          })}
         </AccessibleList>
       </View>
     </View>

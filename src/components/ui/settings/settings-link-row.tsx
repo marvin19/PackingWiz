@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
 import { actionButtonAccessibilityProps } from '@/lib/navigation-accessibility';
@@ -66,13 +67,14 @@ export function SettingsLinkRow({
   }
 
   return (
-    <Pressable
+    <FocusablePressable
       {...actionButtonAccessibilityProps()}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
+      focusRingRadius={12}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       {visual}
-    </Pressable>
+    </FocusablePressable>
   );
 }
 

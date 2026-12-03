@@ -33,6 +33,10 @@ export const colors = {
   input: '#E5E6E0',
   /** Interactive control outlines — PW-005A-C3 (≥3:1 on card; decorative borders stay on `border`) */
   controlBorder: '#8B8E87',
+  /** Keyboard focus ring on light surfaces (PW-005A-E4; ≥3:1 UI on card/background/muted/accent) */
+  focusRing: '#3A3F47',
+  /** Keyboard focus ring on primary-filled controls */
+  focusRingOnPrimary: '#F7FDFC',
   /** oklch(0.74 0.13 66) — warm amber for shopping */
   buy: '#D4A054',
   /** oklch(0.34 0.08 62) */

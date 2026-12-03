@@ -1,8 +1,9 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { WEB_FOCUS_RING_OFFSET, WEB_FOCUS_RING_WIDTH } from '@/lib/web-focus';
 
 jest.mock('@/hooks/use-theme', () => {
   const { theme } = jest.requireActual('@/theme') as typeof import('@/theme');
@@ -53,5 +54,24 @@ describe('PrimaryButton (PW-005A-D6A / D6-001)', () => {
       enabledButton.props.onPress();
     });
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an enabled Continue focus ring on web when keyboard-focused', () => {
+    const originalPlatform = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+    const { theme } = jest.requireActual('@/theme') as typeof import('@/theme');
+    const { resolveWebFocusRingStyle } = jest.requireActual('@/lib/web-focus') as typeof import('@/lib/web-focus');
+    const continueRing = resolveWebFocusRingStyle({
+      focused: true,
+      borderRadius: 16,
+      palette: theme.colors,
+      surface: 'default',
+      showPolicy: 'while-focused',
+    });
+    expect(continueRing.outlineWidth).toBe(WEB_FOCUS_RING_WIDTH);
+    expect(continueRing.outlineColor).toBe(theme.colors.focusRing);
+    expect(continueRing.outlineOffset).toBe(WEB_FOCUS_RING_OFFSET);
+
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
   });
 });

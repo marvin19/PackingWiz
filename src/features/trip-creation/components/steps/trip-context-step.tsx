@@ -1,9 +1,10 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import { Chip } from '@/components/ui/chip';
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
 import { checkboxGroupAccessibilityProps, errorMessageAccessibilityProps } from '@/lib/form-accessibility';
 import { TRIP_CONTEXT_PRIMARY_TAGS } from '@/domain/catalog';
@@ -56,10 +57,11 @@ export function TripContextStep({
         ))}
       </AccessibleList>
 
-      <Pressable
+      <FocusablePressable
         accessibilityRole="button"
         accessibilityLabel="Add tags"
         onPress={() => setAddTagsVisible(true)}
+        focusRingRadius={9999}
         style={({ pressed }) => [
           styles.addTagsButton,
           {
@@ -72,7 +74,7 @@ export function TripContextStep({
         <AppText variant="bodySmall" color="primary" style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
           Add tags
         </AppText>
-      </Pressable>
+      </FocusablePressable>
 
       <AddTripTagsSheet
         visible={addTagsVisible}

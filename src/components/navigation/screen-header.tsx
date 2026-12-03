@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
@@ -41,14 +43,15 @@ export function ScreenHeader({
         },
       ]}>
       {onBack ? (
-        <Pressable
+        <FocusablePressable
           accessibilityRole="button"
           accessibilityLabel="Go back"
           hitSlop={screenHeaderButtonHitSlop}
           onPress={onBack}
+          focusRingRadius={12}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
           <Feather name="chevron-left" size={24} color={theme.colors.foreground} />
-        </Pressable>
+        </FocusablePressable>
       ) : (
         <View style={styles.backPlaceholder} />
       )}
@@ -62,14 +65,15 @@ export function ScreenHeader({
       </AppText>
 
       {onClose ? (
-        <Pressable
+        <FocusablePressable
           accessibilityRole="button"
           accessibilityLabel={closeAccessibilityLabel}
           hitSlop={screenHeaderButtonHitSlop}
           onPress={onClose}
+          focusRingRadius={12}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
           <Feather name="x" size={22} color={theme.colors.foreground} />
-        </Pressable>
+        </FocusablePressable>
       ) : (
         <View style={styles.backPlaceholder} />
       )}

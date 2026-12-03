@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
@@ -21,11 +23,12 @@ export function PackTripMenuButton({ onPress }: PackTripMenuButtonProps) {
   const theme = useTheme();
 
   return (
-    <Pressable
+    <FocusablePressable
       accessibilityRole="button"
       accessibilityLabel="Trip menu"
       hitSlop={packHeaderChipButtonHitSlop}
       onPress={onPress}
+      focusRingRadius={9999}
       style={({ pressed }) => [
         packHeaderChipButtonStyles.base,
         {
@@ -43,7 +46,7 @@ export function PackTripMenuButton({ onPress }: PackTripMenuButtonProps) {
         Trip menu
       </AppText>
       <Feather name="more-horizontal" size={16} color={theme.colors.mutedForeground} />
-    </Pressable>
+    </FocusablePressable>
   );
 }
 

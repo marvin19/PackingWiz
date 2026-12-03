@@ -2,9 +2,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 import { AppProviders } from '@/providers/app-providers';
+import { installWebGlobalFocusStyles } from '@/lib/web-global-focus-styles';
 import { fontAssets } from '@/theme/fonts';
 import { colors } from '@/theme/colors';
 
@@ -18,6 +20,12 @@ export default function RootLayout() {
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded, fontError]);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      installWebGlobalFocusStyles();
+    }
+  }, []);
 
   if (!fontsLoaded && !fontError) {
     return null;

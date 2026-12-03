@@ -14,6 +14,10 @@ import { buildCommittedTripManagementCardAccessibilityLabel } from '@/features/t
 import { TripHeroImage } from '@/features/trips/components/trip-hero-image';
 import { TripIdentityLocationRow } from '@/features/trips/components/trip-identity-location-row';
 import { useTheme } from '@/hooks/use-theme';
+import { readPressableInteractionState } from '@/lib/web-focus';
+import { webFocusDataSet } from '@/lib/web-global-focus-styles';
+
+const CARD_BORDER_RADIUS = 16;
 
 type CommittedTripManagementCardProps = {
   trip: Trip;
@@ -47,7 +51,11 @@ export function CommittedTripManagementCard({
         accessibilityRole="button"
         accessibilityLabel={buildCommittedTripManagementCardAccessibilityLabel(trip, showProgress)}
         onPress={() => onPress(trip.id)}
-        style={({ pressed }) => [styles.mainPressable, pressed && styles.pressed]}>
+        dataSet={webFocusDataSet({ variant: 'inset' })}
+        style={(state) => {
+          const { pressed } = readPressableInteractionState(state);
+          return [styles.mainPressable, pressed && styles.pressed];
+        }}>
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -88,14 +96,18 @@ export function CommittedTripManagementCard({
         accessibilityRole="button"
         accessibilityLabel={buildTripBrowseMenuAccessibilityLabel(trip)}
         onPress={() => onOpenMenu(trip.id)}
-        style={({ pressed }) => [
-          styles.menuButton,
-          {
-            backgroundColor: theme.colors.muted,
-            borderLeftColor: theme.colors.border,
-            opacity: pressed ? 0.85 : 1,
-          },
-        ]}>
+        dataSet={webFocusDataSet({ action: 'menu' })}
+        style={(state) => {
+          const { pressed } = readPressableInteractionState(state);
+          return [
+            styles.menuButton,
+            {
+              backgroundColor: theme.colors.muted,
+              borderLeftColor: theme.colors.border,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ];
+        }}>
         <Feather name="more-horizontal" size={18} color={theme.colors.foreground} />
       </Pressable>
     </View>
@@ -106,13 +118,14 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    borderRadius: 16,
+    borderRadius: CARD_BORDER_RADIUS,
     borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
   },
   mainPressable: {
     flex: 1,
     minHeight: 44,
+    borderTopLeftRadius: CARD_BORDER_RADIUS,
+    borderBottomLeftRadius: CARD_BORDER_RADIUS,
   },
   mainContent: {
     flex: 1,
@@ -144,5 +157,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderLeftWidth: StyleSheet.hairlineWidth,
+    borderTopRightRadius: CARD_BORDER_RADIUS,
+    borderBottomRightRadius: CARD_BORDER_RADIUS,
   },
 });
