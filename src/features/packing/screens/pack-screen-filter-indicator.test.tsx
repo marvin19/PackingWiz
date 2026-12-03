@@ -201,7 +201,9 @@ describe('PackScreen filter indicator (PW-004D)', () => {
       tree = TestRenderer.create(<PackScreen />);
     });
 
-    const tripMenu = tree!.root.find((node) => node.props.accessibilityLabel === 'Trip menu');
+    const tripMenu = tree!.root.find(
+      (node) => node.props.accessibilityLabel === 'Trip menu' && node.props.accessibilityRole === 'button',
+    );
     await act(async () => {
       tripMenu.props.onPress();
     });

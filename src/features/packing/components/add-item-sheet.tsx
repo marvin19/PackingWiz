@@ -22,6 +22,7 @@ import { SELECTABLE_PACKING_CATEGORIES, type PackingCategory } from '@/domain/pa
 import { shouldShowLegacyItemAssignmentControls } from '@/domain/trip-canonical';
 import { useTrips } from '@/hooks/use-trips';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type AddItemSheetProps = {
@@ -84,7 +85,12 @@ export function AddItemSheet({ visible, onClose }: AddItemSheetProps) {
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={handleClose}
+      {...modalSurfaceAccessibilityProps('Add an item')}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}>
@@ -99,7 +105,9 @@ export function AddItemSheet({ visible, onClose }: AddItemSheetProps) {
             },
           ]}>
           <View style={styles.sheetHeader}>
-            <AppText variant="bodySemiBold">Add an item</AppText>
+            <AppText variant="bodySemiBold" {...modalSheetTitleAccessibilityProps()}>
+              Add an item
+            </AppText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Cancel adding item"

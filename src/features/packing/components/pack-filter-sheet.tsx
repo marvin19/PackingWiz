@@ -9,6 +9,7 @@ import {
 } from '@/features/packing/components/pack-header-chip-button.styles';
 import type { PackingFilter } from '@/features/packing/utils/group-items';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type PackFilterSheetProps = {
@@ -88,7 +89,7 @@ export function PackFilterSheet({
   ];
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} {...modalSurfaceAccessibilityProps('Filter list')}>
       <View style={styles.overlay}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close filter menu" onPress={onClose} style={styles.scrim} />
         <View
@@ -103,7 +104,10 @@ export function PackFilterSheet({
             <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
           </View>
 
-          <AppText variant="subheading" style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}>
+          <AppText
+            variant="subheading"
+            style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}
+            {...modalSheetTitleAccessibilityProps()}>
             Filter list
           </AppText>
 

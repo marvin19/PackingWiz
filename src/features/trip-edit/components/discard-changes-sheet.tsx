@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/app-text';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type DiscardChangesSheetProps = {
@@ -18,7 +19,12 @@ export function DiscardChangesSheet({ visible, onKeepEditing, onDiscard }: Disca
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={onKeepEditing}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      transparent
+      onRequestClose={onKeepEditing}
+      {...modalSurfaceAccessibilityProps('Discard unsaved changes?')}>
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
@@ -36,7 +42,9 @@ export function DiscardChangesSheet({ visible, onKeepEditing, onDiscard }: Disca
             },
           ]}>
           <View style={styles.header}>
-            <AppText variant="bodySemiBold">Discard unsaved changes?</AppText>
+            <AppText variant="bodySemiBold" {...modalSheetTitleAccessibilityProps()}>
+              Discard unsaved changes?
+            </AppText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Keep editing"

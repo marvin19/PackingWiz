@@ -1,5 +1,6 @@
 import { createDestinationFromText } from '@/domain/destination';
 import {
+  formatPackScreenIdentityAccessibilityLabel,
   formatTripIdentityAccessibilityLabel,
   getTripSecondaryLocationLine,
 } from '@/domain/trip-identity-display';
@@ -193,5 +194,24 @@ describe('formatTripIdentityAccessibilityLabel', () => {
         destination: createDestinationFromText('Tokyo & Kyoto', 'Japan'),
       }),
     ).toBe('Kirsebærblomstring, Tokyo & Kyoto, Japan');
+  });
+});
+
+describe('formatPackScreenIdentityAccessibilityLabel (PW-005A-F6)', () => {
+  it('uses only the trip display name plus packing list on the heading', () => {
+    expect(
+      formatPackScreenIdentityAccessibilityLabel({
+        name: 'Kirsebærblomstring',
+        title: 'Kirsebærblomstring',
+        destination: createDestinationFromText('Tokyo & Kyoto', 'Japan'),
+      }),
+    ).toBe('Kirsebærblomstring, packing list');
+    expect(
+      formatPackScreenIdentityAccessibilityLabel({
+        name: 'Chamonix',
+        title: 'Chamonix',
+        destination: createDestinationFromText('Chamonix', 'France'),
+      }),
+    ).toBe('Chamonix, packing list');
   });
 });

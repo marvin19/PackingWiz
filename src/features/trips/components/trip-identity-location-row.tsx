@@ -36,14 +36,24 @@ export function TripIdentityLocationRow({
 }: TripIdentityLocationRowProps) {
   const scaledLineHeight = LOCATION_SUBTITLE_LINE_HEIGHT * PixelRatio.getFontScale();
   const pinOffset = tripIdentityLocationPinOffset(scaledLineHeight);
+  const hidePinFromScreenReader = !decorativeForScreenReader;
 
   return (
     <View
       style={styles.row}
       accessibilityElementsHidden={decorativeForScreenReader ? true : undefined}
       importantForAccessibility={decorativeForScreenReader ? 'no-hide-descendants' : undefined}>
-      <View style={[styles.pinWrap, { paddingTop: pinOffset }]}>
-        <Feather name="map-pin" size={TRIP_IDENTITY_LOCATION_PIN_SIZE} color={pinColor} />
+      <View
+        style={[styles.pinWrap, { paddingTop: pinOffset }]}
+        accessibilityElementsHidden={hidePinFromScreenReader ? true : undefined}
+        importantForAccessibility={hidePinFromScreenReader ? 'no' : undefined}>
+        <Feather
+          name="map-pin"
+          size={TRIP_IDENTITY_LOCATION_PIN_SIZE}
+          color={pinColor}
+          accessibilityElementsHidden={hidePinFromScreenReader ? true : undefined}
+          importantForAccessibility={hidePinFromScreenReader ? 'no' : undefined}
+        />
       </View>
       <AppText
         variant="bodySmall"

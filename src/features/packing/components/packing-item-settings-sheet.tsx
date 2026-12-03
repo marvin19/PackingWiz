@@ -30,6 +30,7 @@ import type { Traveler } from '@/domain/traveler';
 import { shouldShowLegacyItemAssignmentControls } from '@/domain/trip-canonical';
 import { useTrips } from '@/hooks/use-trips';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type PackingItemSettingsSheetProps = {
@@ -46,7 +47,12 @@ export function PackingItemSettingsSheet({
   onClose,
 }: PackingItemSettingsSheetProps) {
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+      {...modalSurfaceAccessibilityProps('Item settings')}>
       {visible ? (
         <PackingItemSettingsSheetBody
           key={item.id}
@@ -144,7 +150,11 @@ function PackingItemSettingsSheetBody({
           },
         ]}>
         <View style={styles.sheetHeader}>
-          <AppText variant="bodySemiBold" numberOfLines={1} style={styles.sheetTitle}>
+          <AppText
+            variant="bodySemiBold"
+            numberOfLines={1}
+            style={styles.sheetTitle}
+            {...modalSheetTitleAccessibilityProps()}>
             Item settings
           </AppText>
           <Pressable

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import type { StoredTripDraft } from '@/domain/trip-drafts-state';
 import { DeleteDraftConfirmSheet } from '@/features/trips/components/delete-draft-confirm-sheet';
 import { DraftPlanningCard } from '@/features/trips/components/draft-planning-card';
@@ -35,16 +36,17 @@ export function DraftPlanningList({ drafts, onResumeDraft, onDeleteDraft }: Draf
 
   return (
     <>
-      <View style={styles.list}>
+      <AccessibleList style={styles.list}>
         {drafts.map((stored) => (
-          <DraftPlanningCard
-            key={stored.id}
-            stored={stored}
-            onResume={onResumeDraft}
-            onDeleteRequest={setPendingDeleteDraftId}
-          />
+          <AccessibleListItem key={stored.id}>
+            <DraftPlanningCard
+              stored={stored}
+              onResume={onResumeDraft}
+              onDeleteRequest={setPendingDeleteDraftId}
+            />
+          </AccessibleListItem>
         ))}
-      </View>
+      </AccessibleList>
 
       <DeleteDraftConfirmSheet
         visible={pendingDeleteDraftId !== null}

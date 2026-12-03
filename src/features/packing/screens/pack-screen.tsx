@@ -375,7 +375,7 @@ export function PackScreen() {
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
         <View style={styles.headerTop}>
           <View style={styles.headerCopy}>
-            <TripIdentityTitle trip={activeTrip} layout="inline" />
+            <TripIdentityTitle trip={activeTrip} layout="inline" packScreenContext />
             <View style={styles.headerMetaRow}>
               <AppText variant="bodySmall" color="mutedForeground" style={styles.headerMetaCopy}>
                 {formatRange(activeTrip.startDate, activeTrip.endDate)} · {stats.packed} of {stats.total} packed

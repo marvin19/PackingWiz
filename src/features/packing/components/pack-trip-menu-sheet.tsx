@@ -11,6 +11,7 @@ import {
   packHeaderChipButtonStyles,
 } from '@/features/packing/components/pack-header-chip-button.styles';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 export type PackTripMenuAction = 'back-to-trips' | 'insights' | 'edit-trip';
@@ -99,7 +100,7 @@ export function PackTripMenuSheet({
     : allRows.filter((row) => row.action !== 'edit-trip');
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} {...modalSurfaceAccessibilityProps('Trip menu')}>
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
@@ -119,7 +120,10 @@ export function PackTripMenuSheet({
             <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
           </View>
 
-          <AppText variant="subheading" style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}>
+          <AppText
+            variant="subheading"
+            style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}
+            {...modalSheetTitleAccessibilityProps()}>
             Trip menu
           </AppText>
 

@@ -44,18 +44,23 @@ export function DraftPlanningCard({ stored, onResume, onDeleteRequest }: DraftPl
           const { pressed } = readPressableInteractionState(state);
           return [styles.mainPressable, pressed && styles.pressed];
         }}>
-        <View style={[styles.iconBox, { backgroundColor: theme.colors.accent }]}>
-          <Feather name="edit-3" size={20} color={theme.colors.primary} />
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={styles.mainContent}>
+          <View style={[styles.iconBox, { backgroundColor: theme.colors.accent }]}>
+            <Feather name="edit-3" size={20} color={theme.colors.primary} />
+          </View>
+          <View style={styles.copy}>
+            <AppText variant="bodySemiBold" numberOfLines={2}>
+              {title}
+            </AppText>
+            <AppText variant="bodySmall" color="mutedForeground" numberOfLines={1}>
+              {metadataLine}
+            </AppText>
+          </View>
+          <Feather name="arrow-right" size={20} color={theme.colors.mutedForeground} />
         </View>
-        <View style={styles.copy}>
-          <AppText variant="bodySemiBold" numberOfLines={2}>
-            {title}
-          </AppText>
-          <AppText variant="bodySmall" color="mutedForeground" numberOfLines={1}>
-            {metadataLine}
-          </AppText>
-        </View>
-        <Feather name="arrow-right" size={20} color={theme.colors.mutedForeground} />
       </Pressable>
 
       <Pressable
@@ -89,15 +94,18 @@ const styles = StyleSheet.create({
   },
   mainPressable: {
     flex: 1,
+    minHeight: 44,
+    borderTopLeftRadius: CARD_BORDER_RADIUS,
+    borderBottomLeftRadius: CARD_BORDER_RADIUS,
+  },
+  mainContent: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingLeft: 16,
     paddingRight: 8,
     paddingVertical: 14,
-    minHeight: 44,
-    borderTopLeftRadius: CARD_BORDER_RADIUS,
-    borderBottomLeftRadius: CARD_BORDER_RADIUS,
   },
   pressed: {
     opacity: 0.95,

@@ -11,6 +11,7 @@ import {
 } from '@/features/trips/utils/reuse-trip-display';
 import { buildDeleteTripPermanentlyAccessibilityLabel } from '@/features/trips/utils/trip-delete-display';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type TripBrowseMenuSheetProps = {
@@ -41,7 +42,7 @@ export function TripBrowseMenuSheet({
   const deleteLabel = buildDeleteTripPermanentlyAccessibilityLabel(trip);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} {...modalSurfaceAccessibilityProps('Trip options')}>
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
@@ -61,7 +62,10 @@ export function TripBrowseMenuSheet({
             <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
           </View>
 
-          <AppText variant="subheading" style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}>
+          <AppText
+            variant="subheading"
+            style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}
+            {...modalSheetTitleAccessibilityProps()}>
             Trip options
           </AppText>
 

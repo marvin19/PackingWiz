@@ -6,6 +6,7 @@ import { PackingListOptionRow } from '@/features/packing/components/packing-list
 import { formatPackingListProfileName } from '@/domain/packing-list-display';
 import type { Trip } from '@/domain/trip';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type PackingListPickerSheetProps = {
@@ -28,7 +29,12 @@ export function PackingListPickerSheet({
   const activeName = trip.packingLists.find((list) => list.id === selectedListId);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+      {...modalSurfaceAccessibilityProps('Switch packing list')}>
       <View style={styles.overlay}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close packing list picker" onPress={onClose} style={styles.scrim} />
         <View
@@ -44,7 +50,10 @@ export function PackingListPickerSheet({
           </View>
 
           <View style={styles.header}>
-            <AppText variant="subheading" style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
+            <AppText
+              variant="subheading"
+              style={{ fontFamily: theme.fontFamilies.displayExtraBold }}
+              {...modalSheetTitleAccessibilityProps()}>
               Switch packing list
             </AppText>
             {activeName ? (

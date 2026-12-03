@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import {
   formatTripIdentityAccessibilityLabel,
+  formatPackScreenIdentityAccessibilityLabel,
   getTripSecondaryLocationLine,
 } from '@/domain/trip-identity-display';
 import type { Trip } from '@/domain/trip';
@@ -20,6 +21,8 @@ type TripIdentityTitleProps = {
   layout?: TripIdentityTitleLayout;
   /** Override default line limit for the layout preset. */
   titleNumberOfLines?: number;
+  /** Pack screen only — heading “{trip name}, packing list”; destination announced separately (F6). */
+  packScreenContext?: boolean;
 };
 
 const LAYOUT_PRESETS: Record<
@@ -40,31 +43,39 @@ export function TripIdentityTitle({
   trip,
   layout = 'stacked',
   titleNumberOfLines,
+  packScreenContext = false,
 }: TripIdentityTitleProps) {
   const theme = useTheme();
   const tripName = getTripName(trip);
   const locationLine = getTripSecondaryLocationLine(trip);
   const preset = LAYOUT_PRESETS[layout];
   const resolvedTitleLines = titleNumberOfLines ?? preset.titleNumberOfLines;
+  const groupedIdentityLabel = formatTripIdentityAccessibilityLabel(trip);
+  const packHeadingAccessibilityLabel = packScreenContext
+    ? formatPackScreenIdentityAccessibilityLabel(trip)
+    : undefined;
 
   return (
     <View
       style={styles.root}
-      accessibilityLabel={formatTripIdentityAccessibilityLabel(trip)}
-      accessibilityRole="text">
+      accessible={packScreenContext ? false : undefined}
+      importantForAccessibility={packScreenContext ? 'no' : undefined}
+      accessibilityLabel={packScreenContext ? undefined : groupedIdentityLabel}
+      accessibilityRole={packScreenContext ? undefined : 'text'}>
       <AppText
         headingLevel={SCREEN_HEADING_LEVEL}
         variant={preset.titleVariant}
         numberOfLines={resolvedTitleLines}
         ellipsizeMode="tail"
-        style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}>
+        style={[styles.title, { fontFamily: theme.fontFamilies.displayExtraBold }]}
+        accessibilityLabel={packHeadingAccessibilityLabel}>
         {tripName}
       </AppText>
       {locationLine ? (
         <TripIdentityLocationRow
           locationLine={locationLine}
           pinColor={theme.colors.mutedForeground}
-          decorativeForScreenReader
+          decorativeForScreenReader={!packScreenContext}
         />
       ) : null}
     </View>

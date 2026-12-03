@@ -29,7 +29,11 @@ import {
   ADD_PERSON_NAME_REQUIRED_MESSAGE,
   ADD_PERSON_REQUIRED_FIELDS_LEGEND,
 } from '@/features/trip-creation/components/add-packing-profile-sheet.copy';
-import { errorMessageAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
+import {
+  errorMessageAccessibilityProps,
+  modalSheetTitleAccessibilityProps,
+  modalSurfaceAccessibilityProps,
+} from '@/lib/form-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
@@ -119,7 +123,6 @@ export function AddPackingProfileSheet({
       animationType="slide"
       transparent
       onRequestClose={handleClose}
-      accessibilityViewIsModal
       {...modalSurfaceAccessibilityProps('Add someone')}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -140,7 +143,7 @@ export function AddPackingProfileSheet({
             },
           ]}>
           <View style={styles.sheetHeader}>
-            <AppText headingLevel={2} variant="bodySemiBold">
+            <AppText headingLevel={2} variant="bodySemiBold" {...modalSheetTitleAccessibilityProps()}>
               Add someone
             </AppText>
             <Pressable

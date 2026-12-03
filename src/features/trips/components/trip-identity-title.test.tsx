@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import { createDestinationFromText } from '@/domain/destination';
+import { formatPackScreenIdentityAccessibilityLabel } from '@/domain/trip-identity-display';
 import { TripIdentityTitle } from '@/features/trips/components/trip-identity-title';
 
 jest.mock('@expo/vector-icons', () => ({
@@ -203,6 +204,117 @@ describe('TripIdentityTitle', () => {
 
     const location = tree!.root.findByProps({ children: 'Norefjell, Norway' });
     expect(location.props.maxFontSizeMultiplier).toBeUndefined();
+  });
+
+  it('puts Pack packing-list context on the heading, not the wrapper (PW-005A-F4)', () => {
+    const trip = {
+      name: 'Kirsebærblomstring',
+      title: 'Kirsebærblomstring',
+      destination: createDestinationFromText('Tokyo & Kyoto', 'Japan'),
+    };
+    const expectedLabel = formatPackScreenIdentityAccessibilityLabel(trip);
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(<TripIdentityTitle trip={trip} layout="inline" packScreenContext />);
+    });
+
+    const heading = tree!.root.findByProps({
+      accessibilityRole: 'header',
+      children: 'Kirsebærblomstring',
+    });
+    expect(heading.props.accessibilityLabel).toBe(expectedLabel);
+
+    const viewNodesWithPackLabel = tree!.root.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        node.type.toLowerCase() === 'view' &&
+        typeof node.props.accessibilityLabel === 'string' &&
+        node.props.accessibilityLabel.includes('packing list'),
+    );
+    expect(viewNodesWithPackLabel).toHaveLength(0);
+
+    const nonAccessibleWrapper = tree!.root.findAll(
+      (node) => node.props.accessible === false && node.props.importantForAccessibility === 'no',
+    );
+    expect(nonAccessibleWrapper.length).toBeGreaterThanOrEqual(1);
+    expect(tree!.root.findByProps({ children: 'Tokyo & Kyoto, Japan' })).toBeTruthy();
+  });
+
+  it('exposes Pack destination subtitle separately from the heading (PW-005A-F6)', () => {
+    const trip = {
+      name: 'Kirsebærblomstring',
+      title: 'Kirsebærblomstring',
+      destination: createDestinationFromText('Tokyo & Kyoto', 'Japan'),
+    };
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(<TripIdentityTitle trip={trip} layout="inline" packScreenContext />);
+    });
+
+    expect(
+      tree!.root.findByProps({
+        accessibilityRole: 'header',
+        children: 'Kirsebærblomstring',
+      }).props.accessibilityLabel,
+    ).toBe('Kirsebærblomstring, packing list');
+
+    const destination = tree!.root.findByProps({ children: 'Tokyo & Kyoto, Japan' });
+    expect(destination.props.accessibilityElementsHidden).not.toBe(true);
+
+    const hiddenRows = tree!.root.findAll(
+      (node) =>
+        node.props.accessibilityElementsHidden === true &&
+        node.props.importantForAccessibility === 'no-hide-descendants',
+    );
+    expect(hiddenRows).toHaveLength(0);
+  });
+
+  it('omits a Pack destination stop when the secondary line is absent (PW-005A-F6)', () => {
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <TripIdentityTitle
+          layout="inline"
+          packScreenContext
+          trip={{
+            name: 'Madrid',
+            title: 'Madrid',
+            destination: createDestinationFromText('Madrid'),
+          }}
+        />,
+      );
+    });
+
+    expect(
+      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Madrid' }).props
+        .accessibilityLabel,
+    ).toBe('Madrid, packing list');
+    expect(tree!.root.findAll((node) => node.props.color === 'mutedForeground')).toHaveLength(0);
+  });
+
+  it('does not add packing list suffix without packScreenContext', () => {
+    const trip = {
+      name: 'Hyttetur',
+      title: 'Hyttetur',
+      destination: createDestinationFromText('Norefjell', 'Norway'),
+    };
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(<TripIdentityTitle trip={trip} layout="stacked" />);
+    });
+
+    expect(
+      tree!.root.findAll(
+        (node) =>
+          typeof node.props.accessibilityLabel === 'string' &&
+          node.props.accessibilityLabel.includes('packing list'),
+      ),
+    ).toHaveLength(0);
+    expect(tree!.root.findByProps({ accessibilityLabel: 'Hyttetur, Norefjell, Norway' })).toBeTruthy();
   });
 
   it('does not render a location row when destination is empty', () => {

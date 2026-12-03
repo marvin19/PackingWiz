@@ -42,4 +42,21 @@ describe('DraftPlanningCard (PW-005A-E8)', () => {
     expect(menu?.props.dataSet).toEqual({ pwFocusAction: 'menu' });
     expect(buildWebGlobalFocusStylesheet()).toContain('[data-pw-focus-variant="inset"]:focus-visible');
   });
+
+  it('hides redundant inner copy from screen readers (PW-005A-F2)', () => {
+    let tree: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      tree = TestRenderer.create(
+        <DraftPlanningCard stored={stored} onResume={jest.fn()} onDeleteRequest={jest.fn()} />,
+      );
+    });
+
+    const hidden = tree!.root.findAll(
+      (node) =>
+        node.props.accessibilityElementsHidden === true &&
+        node.props.importantForAccessibility === 'no-hide-descendants',
+    );
+    expect(hidden.length).toBeGreaterThanOrEqual(1);
+  });
 });

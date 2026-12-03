@@ -144,14 +144,21 @@ describe('PackScreen trip identity header (PW-TECH-001H-A)', () => {
       tree = TestRenderer.create(<PackScreen />);
     });
 
+    const heading = tree!.root.findByProps({
+      accessibilityRole: 'header',
+      children: 'Kirsebærblomstring',
+    });
+    expect(heading.props.accessibilityLabel).toBe('Kirsebærblomstring, packing list');
     expect(
-      tree!.root.findByProps({
-        accessibilityLabel: 'Kirsebærblomstring, Tokyo & Kyoto, Japan',
-      }),
-    ).toBeTruthy();
-    expect(
-      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Kirsebærblomstring' }),
-    ).toBeTruthy();
+      tree!.root.findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.type.toLowerCase() === 'view' &&
+          node.props.accessibilityLabel === 'Kirsebærblomstring, packing list',
+      ),
+    ).toHaveLength(0);
+    const destination = tree!.root.findByProps({ children: 'Tokyo & Kyoto, Japan' });
+    expect(destination.props.accessibilityElementsHidden).not.toBe(true);
     expect(tree!.root.findByProps({ children: 'Tokyo & Kyoto, Japan' })).toBeTruthy();
     expect(tree!.root.findByProps({ accessibilityRole: 'progressbar' })).toBeTruthy();
   });
@@ -169,8 +176,10 @@ describe('PackScreen trip identity header (PW-TECH-001H-A)', () => {
       tree = TestRenderer.create(<PackScreen />);
     });
 
-    expect(tree!.root.findByProps({ accessibilityLabel: 'Oslo' })).toBeTruthy();
-    expect(tree!.root.findByProps({ accessibilityRole: 'header', children: 'Oslo' })).toBeTruthy();
+    expect(
+      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Oslo' }).props
+        .accessibilityLabel,
+    ).toBe('Oslo, packing list');
     const locationNodes = tree!.root.findAll(
       (node) => node.props.children === 'Oslo' && node.props.color === 'mutedForeground',
     );
@@ -190,8 +199,10 @@ describe('PackScreen trip identity header (PW-TECH-001H-A)', () => {
       tree = TestRenderer.create(<PackScreen />);
     });
 
-    expect(tree!.root.findByProps({ accessibilityLabel: 'Chamonix, France' })).toBeTruthy();
-    expect(tree!.root.findByProps({ accessibilityRole: 'header', children: 'Chamonix' })).toBeTruthy();
+    expect(
+      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Chamonix' }).props
+        .accessibilityLabel,
+    ).toBe('Chamonix, packing list');
     expect(tree!.root.findByProps({ children: 'France' })).toBeTruthy();
     expect(
       tree!.root.findAll((node) => node.props.children === 'Chamonix, France' && node.props.color === 'mutedForeground'),
@@ -211,8 +222,10 @@ describe('PackScreen trip identity header (PW-TECH-001H-A)', () => {
       tree = TestRenderer.create(<PackScreen />);
     });
 
-    expect(tree!.root.findByProps({ accessibilityLabel: 'Madrid' })).toBeTruthy();
-    expect(tree!.root.findByProps({ accessibilityRole: 'header', children: 'Madrid' })).toBeTruthy();
+    expect(
+      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Madrid' }).props
+        .accessibilityLabel,
+    ).toBe('Madrid, packing list');
     const destinationSubtitles = tree!.root.findAll(
       (node) => node.props.children === 'Madrid' && node.props.color === 'mutedForeground',
     );
@@ -266,14 +279,14 @@ describe('PackScreen trip identity header (PW-TECH-001H-C)', () => {
       tree = TestRenderer.create(<PackScreen />);
     });
 
-    expect(tree!.root.findByProps({ accessibilityLabel: 'Chamonix, France' })).toBeTruthy();
     expect(
-      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Chamonix, France' }),
-    ).toBeTruthy();
+      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Chamonix, France' }).props
+        .accessibilityLabel,
+    ).toBe('Chamonix, France, packing list');
     expect(tree!.root.findAll((node) => node.props.name === 'map-pin')).toHaveLength(0);
   });
 
-  it('keeps the grouped accessibility label on the identity header', async () => {
+  it('puts the packing list accessible name on the heading only (PW-005A-F4)', async () => {
     mockTrip = createPackTrip({
       name: 'Skiferie',
       title: 'Skiferie',
@@ -286,16 +299,18 @@ describe('PackScreen trip identity header (PW-TECH-001H-C)', () => {
       tree = TestRenderer.create(<PackScreen />);
     });
 
-    expect(tree!.root.findByProps({ accessibilityLabel: 'Skiferie, Chamonix, France' })).toBeTruthy();
+    const heading = tree!.root.findByProps({ accessibilityRole: 'header', children: 'Skiferie' });
+    expect(heading.props.accessibilityLabel).toBe('Skiferie, packing list');
     expect(
-      tree!.root.findByProps({ accessibilityRole: 'header', children: 'Skiferie' }),
-    ).toBeTruthy();
-    const hiddenFromScreenReader = tree!.root.findAll(
-      (node) =>
-        node.props.accessibilityElementsHidden === true &&
-        node.props.importantForAccessibility === 'no-hide-descendants',
-    );
-    expect(hiddenFromScreenReader.length).toBeGreaterThanOrEqual(1);
+      tree!.root.findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.type.toLowerCase() === 'view' &&
+          node.props.accessibilityLabel === 'Skiferie, packing list',
+      ),
+    ).toHaveLength(0);
+    const destination = tree!.root.findByProps({ children: 'Chamonix, France' });
+    expect(destination.props.accessibilityElementsHidden).not.toBe(true);
     expect(tree!.root.findByProps({ name: 'map-pin' })).toBeTruthy();
   });
 });

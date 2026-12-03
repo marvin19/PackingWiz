@@ -67,3 +67,10 @@ export function formatTripIdentityAccessibilityLabel(
   const locationLine = getTripSecondaryLocationLine(trip);
   return locationLine ? `${tripName}, ${locationLine}` : tripName;
 }
+
+/** Pack screen h1: trip display name plus screen purpose — destination is a separate stop (F6). */
+export function formatPackScreenIdentityAccessibilityLabel(
+  trip: Pick<Trip, 'name' | 'title' | 'destination' | 'isTripNameUserEdited'>,
+): string {
+  return `${getTripName(trip)}, packing list`;
+}

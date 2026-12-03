@@ -23,6 +23,7 @@ import {
 import { dedupeImportantItemNames } from '@/domain/important-items-preferences';
 import type { PackingProfile } from '@/domain/packing-profile';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type ImportantItemsSetupSheetProps = {
@@ -147,7 +148,8 @@ export function ImportantItemsSetupSheet({
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
-      onShow={loadDraft}>
+      onShow={loadDraft}
+      {...modalSurfaceAccessibilityProps(title)}>
       <KeyboardAvoidingView
         style={[styles.screen, { backgroundColor: theme.colors.background }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -162,7 +164,10 @@ export function ImportantItemsSetupSheet({
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={handleClose} hitSlop={8}>
             <Feather name="x" size={22} color={theme.colors.foreground} />
           </Pressable>
-          <AppText variant="bodySemiBold" style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
+          <AppText
+            variant="bodySemiBold"
+            style={{ fontFamily: theme.fontFamilies.displayExtraBold }}
+            {...modalSheetTitleAccessibilityProps()}>
             {title}
           </AppText>
           <View style={styles.headerSpacer} />

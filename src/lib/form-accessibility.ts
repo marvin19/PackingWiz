@@ -44,10 +44,29 @@ export type ModalSurfaceAccessibilityProps = Pick<
   'accessibilityViewIsModal' | 'accessibilityRole' | 'accessibilityLabel'
 >;
 
+/** iOS modal isolation + accessible name (platform announces dialog role; omit redundant “dialog”). */
 export function modalSurfaceAccessibilityProps(dialogTitle: string): ModalSurfaceAccessibilityProps {
   return {
     accessibilityViewIsModal: true,
-    accessibilityLabel: `${dialogTitle}, dialog`,
+    accessibilityLabel: dialogTitle,
+  };
+}
+
+/** Full-screen overlays where the primary message is content, not a sheet chrome title. */
+export function modalOverlayAccessibilityProps(): Pick<AccessibilityProps, 'accessibilityViewIsModal'> {
+  return {
+    accessibilityViewIsModal: true,
+  };
+}
+
+/** Hide visible sheet title text when the Modal already exposes the same dialog name. */
+export function modalSheetTitleAccessibilityProps(): Pick<
+  AccessibilityProps,
+  'importantForAccessibility' | 'accessibilityElementsHidden'
+> {
+  return {
+    importantForAccessibility: 'no',
+    accessibilityElementsHidden: true,
   };
 }
 
