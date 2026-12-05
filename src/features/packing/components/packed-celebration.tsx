@@ -7,6 +7,7 @@ import { AppText } from '@/components/ui/app-text';
 import { getDestinationLabel } from '@/domain/destination';
 import type { Trip } from '@/domain/trip';
 import { useTheme } from '@/hooks/use-theme';
+import { modalOverlayAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type PackedCelebrationProps = {
@@ -46,7 +47,8 @@ export function PackedCelebration({
       visible={visible}
       animationType={reduceMotion ? 'none' : 'fade'}
       transparent
-      onRequestClose={onDismiss}>
+      onRequestClose={onDismiss}
+      {...modalOverlayAccessibilityProps()}>
       <View style={[styles.overlay, { backgroundColor: `${theme.colors.primary}F2`, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         <View style={[styles.iconWrap, { backgroundColor: `${theme.colors.primaryForeground}26` }]}>
           <Feather name="check-circle" size={56} color={theme.colors.primaryForeground} />

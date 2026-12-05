@@ -3,14 +3,21 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { formatRange } from '@/domain/dates';
+import { getTripSecondaryLocationLine } from '@/domain/trip-identity-display';
 import { formatTripPeopleCount, getTripPackingPeopleCount } from '@/domain/packing-list-display';
 import { packingStats } from '@/domain/packing-stats';
 import type { Trip } from '@/domain/trip';
 import { isUpcomingTrip } from '@/domain/trip-lifecycle';
 import { getTripName } from '@/domain/trip-name';
 import { buildTripBrowseMenuAccessibilityLabel } from '@/features/trips/components/trip-browse-menu-sheet';
+import { buildCommittedTripManagementCardAccessibilityLabel } from '@/features/trips/utils/trip-card-accessibility';
 import { TripHeroImage } from '@/features/trips/components/trip-hero-image';
+import { TripIdentityLocationRow } from '@/features/trips/components/trip-identity-location-row';
 import { useTheme } from '@/hooks/use-theme';
+import { readPressableInteractionState } from '@/lib/web-focus';
+import { webFocusDataSet } from '@/lib/web-global-focus-styles';
+
+const CARD_BORDER_RADIUS = 16;
 
 type CommittedTripManagementCardProps = {
   trip: Trip;
@@ -27,6 +34,7 @@ export function CommittedTripManagementCard({
 }: CommittedTripManagementCardProps) {
   const theme = useTheme();
   const tripName = getTripName(trip);
+  const locationLine = getTripSecondaryLocationLine(trip);
   const showProgress = isUpcomingTrip(trip, referenceDate);
   const stats = packingStats(trip);
 
@@ -41,9 +49,17 @@ export function CommittedTripManagementCard({
       ]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`View ${tripName}`}
+        accessibilityLabel={buildCommittedTripManagementCardAccessibilityLabel(trip, showProgress)}
         onPress={() => onPress(trip.id)}
-        style={({ pressed }) => [styles.mainPressable, pressed && styles.pressed]}>
+        dataSet={webFocusDataSet({ variant: 'inset' })}
+        style={(state) => {
+          const { pressed } = readPressableInteractionState(state);
+          return [styles.mainPressable, pressed && styles.pressed];
+        }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={styles.mainContent}>
         <View style={styles.thumbnailWrap}>
           <TripHeroImage trip={trip} height={56} compact />
         </View>
@@ -51,7 +67,14 @@ export function CommittedTripManagementCard({
           <AppText variant="bodySmall" numberOfLines={1} style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
             {tripName}
           </AppText>
-          <AppText variant="bodySmall" color="mutedForeground" numberOfLines={1}>
+          {locationLine ? (
+            <TripIdentityLocationRow
+              locationLine={locationLine}
+              pinColor={theme.colors.mutedForeground}
+              decorativeForScreenReader
+            />
+          ) : null}
+          <AppText variant="bodySmall" color="mutedForeground">
             {formatRange(trip.startDate, trip.endDate)} · {formatTripPeopleCount(getTripPackingPeopleCount(trip))}
           </AppText>
           {showProgress ? (
@@ -60,21 +83,31 @@ export function CommittedTripManagementCard({
             </AppText>
           ) : null}
         </View>
-        <Feather name="chevron-right" size={16} color={theme.colors.mutedForeground} />
+        <Feather
+          name="chevron-right"
+          size={16}
+          color={theme.colors.mutedForeground}
+          accessibilityElementsHidden
+        />
+        </View>
       </Pressable>
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={buildTripBrowseMenuAccessibilityLabel(trip)}
         onPress={() => onOpenMenu(trip.id)}
-        style={({ pressed }) => [
-          styles.menuButton,
-          {
-            backgroundColor: theme.colors.muted,
-            borderLeftColor: theme.colors.border,
-            opacity: pressed ? 0.85 : 1,
-          },
-        ]}>
+        dataSet={webFocusDataSet({ action: 'menu' })}
+        style={(state) => {
+          const { pressed } = readPressableInteractionState(state);
+          return [
+            styles.menuButton,
+            {
+              backgroundColor: theme.colors.muted,
+              borderLeftColor: theme.colors.border,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ];
+        }}>
         <Feather name="more-horizontal" size={18} color={theme.colors.foreground} />
       </Pressable>
     </View>
@@ -85,11 +118,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    borderRadius: 16,
+    borderRadius: CARD_BORDER_RADIUS,
     borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
   },
   mainPressable: {
+    flex: 1,
+    minHeight: 44,
+    borderTopLeftRadius: CARD_BORDER_RADIUS,
+    borderBottomLeftRadius: CARD_BORDER_RADIUS,
+  },
+  mainContent: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -97,7 +135,6 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 8,
     paddingVertical: 10,
-    minHeight: 44,
   },
   pressed: {
     opacity: 0.95,
@@ -120,5 +157,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderLeftWidth: StyleSheet.hairlineWidth,
+    borderTopRightRadius: CARD_BORDER_RADIUS,
+    borderBottomRightRadius: CARD_BORDER_RADIUS,
   },
 });

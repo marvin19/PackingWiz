@@ -25,6 +25,7 @@ import {
 } from '@/features/trip-edit/utils/edit-trip-view-model';
 import type { Trip } from '@/domain/trip';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type AddTravellerSheetProps = {
@@ -99,10 +100,16 @@ export function AddTravellerSheet({
   const confirmBody = pendingProfile
     ? buildAddTravellerConfirmBody(pendingProfile.name, existingNames)
     : '';
+  const sheetAccessibilityTitle = step === 'pick' ? 'Add traveller' : confirmTitle;
 
   return (
     <>
-      <Modal visible={visible} animationType="slide" transparent onRequestClose={handleClose}>
+      <Modal
+        visible={visible}
+        animationType="slide"
+        transparent
+        onRequestClose={handleClose}
+        {...modalSurfaceAccessibilityProps(sheetAccessibilityTitle)}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.overlay}>
@@ -133,7 +140,7 @@ export function AddTravellerSheet({
               ) : (
                 <View style={styles.backPlaceholder} />
               )}
-              <AppText variant="bodySemiBold" style={styles.headerTitle}>
+              <AppText variant="bodySemiBold" style={styles.headerTitle} {...modalSheetTitleAccessibilityProps()}>
                 {step === 'pick' ? 'Add traveller' : confirmTitle}
               </AppText>
               <Pressable

@@ -9,8 +9,13 @@ import {
   createDestinationFromText,
   getDestinationLabel,
 } from '@/domain/destination';
+import { EDIT_TRIP_DESTINATION_REQUIRED_MESSAGE } from '@/domain/edit-trip-shared-details-validation';
 import { formatTripDurationDays } from '@/domain/count-display';
-import { durationDays, parseDate } from '@/domain/dates';
+import { durationDays } from '@/domain/dates';
+import {
+  getEditTripDateValidationMessage,
+  validateEditTripDateRange,
+} from '@/domain/edit-trip-date-validation';
 import {
   getNewTripDateValidationMessage,
   startOfLocalCalendarDay,
@@ -21,25 +26,47 @@ import {
   DESTINATION_SUGGESTIONS,
   suggestionToDestination,
 } from '@/features/trip-creation/constants';
+import { TripNameField } from '@/features/trip-creation/components/trip-name-field';
+import { errorMessageAccessibilityProps } from '@/lib/form-accessibility';
 import { useTheme } from '@/hooks/use-theme';
+
+export type DestinationStepDateValidationMode = 'new-trip' | 'edit-existing';
 
 type DestinationStepProps = {
   draft: TripDraft;
   onChange: (patch: Partial<TripDraft>) => void;
+  /** When set, shows the optional trip name field (creation wizard only). */
+  onChangeName?: (name: string) => void;
+  dateValidationMode?: DestinationStepDateValidationMode;
 };
 
-export function DestinationStep({ draft, onChange }: DestinationStepProps) {
+export function DestinationStep({
+  draft,
+  onChange,
+  onChangeName,
+  dateValidationMode = 'new-trip',
+}: DestinationStepProps) {
   const theme = useTheme();
   const [destinationFocused, setDestinationFocused] = useState(false);
   const days =
     draft.startDate && draft.endDate && durationDays(draft.startDate, draft.endDate);
-  const minimumStartDate = startOfLocalCalendarDay(new Date());
-  const dateValidation = validateNewTripDateRange(draft.startDate, draft.endDate);
-  const dateError = getNewTripDateValidationMessage(dateValidation);
+  const isEditExisting = dateValidationMode === 'edit-existing';
+  const minimumStartDate = isEditExisting ? undefined : startOfLocalCalendarDay(new Date());
+  const dateError = isEditExisting
+    ? getEditTripDateValidationMessage(
+        validateEditTripDateRange(draft.startDate, draft.endDate),
+      )
+    : getNewTripDateValidationMessage(
+        validateNewTripDateRange(draft.startDate, draft.endDate),
+      );
+  const destinationError =
+    isEditExisting && getDestinationLabel(draft.destination) === ''
+      ? EDIT_TRIP_DESTINATION_REQUIRED_MESSAGE
+      : null;
 
   return (
     <View style={styles.container}>
-      <Field label="Destination">
+      <Field label="Destination" required>
         <View>
           <Feather
             name="search"
@@ -62,9 +89,18 @@ export function DestinationStep({ draft, onChange }: DestinationStepProps) {
             onFocus={() => setDestinationFocused(true)}
             onBlur={() => setDestinationFocused(false)}
             style={styles.destinationInput}
-            accessibilityLabel="Destination"
+            accessibilityLabel="Destination, required"
           />
         </View>
+        {destinationError ? (
+          <AppText
+            variant="bodySmall"
+            color="destructive"
+            style={styles.dateError}
+            {...errorMessageAccessibilityProps()}>
+            {destinationError}
+          </AppText>
+        ) : null}
         <View style={styles.suggestions}>
           {DESTINATION_SUGGESTIONS.map((suggestion) => (
             <Pressable
@@ -93,23 +129,36 @@ export function DestinationStep({ draft, onChange }: DestinationStepProps) {
         </View>
       </Field>
 
+      {onChangeName ? (
+        <TripNameField
+          draft={draft}
+          onChangeName={onChangeName}
+          label="Trip name (optional)"
+        />
+      ) : null}
+
       <View style={styles.dateRow}>
         <DateField
           label="Departure"
           value={draft.startDate}
           onChange={(startDate) => onChange({ startDate })}
           minimumDate={minimumStartDate}
+          required
         />
         <DateField
           label="Return"
           value={draft.endDate}
           onChange={(endDate) => onChange({ endDate })}
-          minimumDate={draft.startDate ? parseDate(draft.startDate) : minimumStartDate}
+          required
         />
       </View>
 
       {dateError ? (
-        <AppText variant="bodySmall" color="destructive" style={styles.dateError}>
+        <AppText
+          variant="bodySmall"
+          color="destructive"
+          style={styles.dateError}
+          {...errorMessageAccessibilityProps()}>
           {dateError}
         </AppText>
       ) : null}

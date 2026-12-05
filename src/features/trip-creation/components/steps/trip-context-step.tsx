@@ -1,9 +1,12 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import { Chip } from '@/components/ui/chip';
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
+import { checkboxGroupAccessibilityProps, errorMessageAccessibilityProps } from '@/lib/form-accessibility';
 import { TRIP_CONTEXT_PRIMARY_TAGS } from '@/domain/catalog';
 import { getExtraTripContextTags, tripContextIncludes } from '@/domain/trip-context-tags';
 import type { TripDraft } from '@/domain/trip-draft';
@@ -14,9 +17,15 @@ type TripContextStepProps = {
   draft: TripDraft;
   onToggleTag: (tag: string) => void;
   onAddTag: (tag: string) => void;
+  validationMessage?: string | null;
 };
 
-export function TripContextStep({ draft, onToggleTag, onAddTag }: TripContextStepProps) {
+export function TripContextStep({
+  draft,
+  onToggleTag,
+  onAddTag,
+  validationMessage = null,
+}: TripContextStepProps) {
   const theme = useTheme();
   const [addTagsVisible, setAddTagsVisible] = useState(false);
   const extraTags = getExtraTripContextTags(draft.tripContext);
@@ -28,24 +37,31 @@ export function TripContextStep({ draft, onToggleTag, onAddTag }: TripContextSte
       </AppText>
 
       {/* Future extension point: Suggested tags section (AI-driven) can render above the chip row. */}
-      <View style={styles.chips}>
+      <AccessibleList
+        style={styles.chips}
+        {...checkboxGroupAccessibilityProps('Travel context')}
+        accessibilityHint="Select all tags that apply">
         {TRIP_CONTEXT_PRIMARY_TAGS.map((tag) => (
-          <Chip
-            key={tag}
-            label={tag}
-            selected={tripContextIncludes(draft.tripContext, tag)}
-            onPress={() => onToggleTag(tag)}
-          />
+          <AccessibleListItem key={tag}>
+            <Chip
+              label={tag}
+              selected={tripContextIncludes(draft.tripContext, tag)}
+              onPress={() => onToggleTag(tag)}
+            />
+          </AccessibleListItem>
         ))}
         {extraTags.map((tag) => (
-          <Chip key={tag} label={tag} selected onPress={() => onToggleTag(tag)} />
+          <AccessibleListItem key={tag}>
+            <Chip label={tag} selected onPress={() => onToggleTag(tag)} />
+          </AccessibleListItem>
         ))}
-      </View>
+      </AccessibleList>
 
-      <Pressable
+      <FocusablePressable
         accessibilityRole="button"
         accessibilityLabel="Add tags"
         onPress={() => setAddTagsVisible(true)}
+        focusRingRadius={9999}
         style={({ pressed }) => [
           styles.addTagsButton,
           {
@@ -58,7 +74,7 @@ export function TripContextStep({ draft, onToggleTag, onAddTag }: TripContextSte
         <AppText variant="bodySmall" color="primary" style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
           Add tags
         </AppText>
-      </Pressable>
+      </FocusablePressable>
 
       <AddTripTagsSheet
         visible={addTagsVisible}
@@ -67,6 +83,12 @@ export function TripContextStep({ draft, onToggleTag, onAddTag }: TripContextSte
         onToggleTag={onToggleTag}
         onAddCustomTag={onAddTag}
       />
+
+      {validationMessage ? (
+        <AppText variant="bodySmall" color="destructive" {...errorMessageAccessibilityProps()}>
+          {validationMessage}
+        </AppText>
+      ) : null}
     </View>
   );
 }

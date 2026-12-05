@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -17,7 +17,8 @@ import { ScreenHeader } from '@/components/navigation/screen-header';
 import { shouldPersistRememberedTripProfile } from '@/domain/remembered-packing-profile';
 import { AppScreen } from '@/components/ui/app-screen';
 import { AppText } from '@/components/ui/app-text';
-import { AppTextInput, Field } from '@/components/ui/field';
+import { TripNameField } from '@/features/trip-creation/components/trip-name-field';
+import { createTripDraftNameInputPatch } from '@/domain/trip-draft-naming';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { BAG_TYPES } from '@/domain/catalog';
 import type { Bag, BagType } from '@/domain/bag';
@@ -33,13 +34,17 @@ import {
   parseEditTripReturnTo,
 } from '@/features/trip-edit/utils/edit-trip-navigation';
 import {
-  buildPostSaveNotice,
+  shouldStageTripEditPackingNotice,
   buildSharedDetailsPatch,
   buildTravellerAddedNotice,
   buildTravellerRemovedNotice,
   canRemoveTravellerFromTrip,
   createEditFormStateFromTrip,
   getEditTripTravellerRows,
+  canSaveTripEditSection,
+  getDestinationSectionSaveGate,
+  getEditTripContextSectionValidationMessage,
+  isEditDestinationSectionDateRangeValid,
   getSectionSaveLabel,
   pickSharedDetailsPatchForSection,
   shouldDiscardStagedEdits,
@@ -52,6 +57,8 @@ import {
   getTripDetailsSectionScreenTitle,
   parseTripDetailsSection,
 } from '@/features/trip-edit/utils/trip-details-navigation';
+import { useActiveTripReadOnly } from '@/features/trips/hooks/use-active-trip-read-only';
+import { stageTripEditPackingNotice } from '@/features/trip-edit/utils/trip-edit-save-notice-handoff';
 import { AccommodationStep } from '@/features/trip-creation/components/steps/accommodation-step';
 import { BagsStep } from '@/features/trip-creation/components/steps/bags-step';
 import { DestinationStep } from '@/features/trip-creation/components/steps/destination-step';
@@ -83,6 +90,7 @@ export function TripSectionEditScreen() {
   } = useTrips();
   const { savedPackingProfiles, rememberPackingProfile, importantByProfileId } = useProfile();
   const { profileRepository } = useServices();
+  const tripReadOnly = useActiveTripReadOnly(activeTrip);
 
   const [stagedForm, setStagedForm] = useState<{ tripId: string; form: TripEditFormState } | null>(
     null,
@@ -133,6 +141,22 @@ export function TripSectionEditScreen() {
     const sectionPatch = pickSharedDetailsPatchForSection(section!, fullPatch);
     return Object.keys(sectionPatch).length > 0;
   }, [activeTrip, form, section]);
+
+  const canSaveSection = useMemo(() => {
+    if (!form || !activeTrip || !section || section === 'packing-for') {
+      return true;
+    }
+
+    return canSaveTripEditSection(section, form, activeTrip, hasChanges);
+  }, [activeTrip, form, hasChanges, section]);
+
+  const tripContextValidationMessage = useMemo(() => {
+    if (!form || section !== 'trip-context' || !hasChanges) {
+      return null;
+    }
+
+    return getEditTripContextSectionValidationMessage(form);
+  }, [form, hasChanges, section]);
 
   const travellerRows = useMemo(
     () => (activeTrip ? getEditTripTravellerRows(activeTrip) : []),
@@ -234,9 +258,21 @@ export function TripSectionEditScreen() {
     [form, patchDraft],
   );
 
-  const navigateToDetails = useCallback(() => {
-    router.replace(buildTripDetailsReturnHref(returnTo));
-  }, [returnTo, router]);
+  const navigateToDetails = useCallback(
+    (stagePackingNotice = false) => {
+      if (stagePackingNotice) {
+        stageTripEditPackingNotice();
+      }
+      router.replace(buildTripDetailsReturnHref(returnTo));
+    },
+    [returnTo, router],
+  );
+
+  useEffect(() => {
+    if (tripReadOnly && activeTrip && section) {
+      navigateToDetails();
+    }
+  }, [tripReadOnly, activeTrip, section, navigateToDetails]);
 
   const handleAttemptClose = useCallback(() => {
     blurActiveElement();
@@ -266,13 +302,28 @@ export function TripSectionEditScreen() {
       return;
     }
 
-    const sectionPatch = pickSharedDetailsPatchForSection(
-      section,
-      buildSharedDetailsPatch(form, activeTrip),
-    );
+    const sectionPatch =
+      section === 'destination'
+        ? getDestinationSectionSaveGate(form, activeTrip).sectionPatch
+        : pickSharedDetailsPatchForSection(section, buildSharedDetailsPatch(form, activeTrip));
 
     if (Object.keys(sectionPatch).length === 0) {
       navigateToDetails();
+      return;
+    }
+
+    if (section === 'destination') {
+      if (!isEditDestinationSectionDateRangeValid(form)) {
+        return;
+      }
+
+      const gate = getDestinationSectionSaveGate(form, activeTrip);
+      if (!gate.canPersist) {
+        return;
+      }
+    }
+
+    if (!canSaveTripEditSection(section, form, activeTrip, hasChanges)) {
       return;
     }
 
@@ -285,8 +336,7 @@ export function TripSectionEditScreen() {
         sectionPatch,
       );
       setStagedForm({ tripId: saved.id, form: createEditFormStateFromTrip(saved) });
-      setFeedbackNotice(buildPostSaveNotice(packingRelevantChanges));
-      navigateToDetails();
+      navigateToDetails(shouldStageTripEditPackingNotice(packingRelevantChanges));
     } catch {
       // repositoryError is set in TripsProvider; staged form is preserved.
     } finally {
@@ -414,20 +464,39 @@ export function TripSectionEditScreen() {
     );
   }
 
+  if (tripReadOnly) {
+    return (
+      <AppScreen style={styles.emptyScreen}>
+        <ScreenHeader title={getTripDetailsSectionScreenTitle(section)} onClose={navigateToDetails} />
+      </AppScreen>
+    );
+  }
+
   const renderSectionBody = () => {
     switch (section) {
       case 'destination':
         return (
           <>
-            <Field label="Trip name">
-              <AppTextInput
-                value={form.name}
-                onChangeText={(name) => setForm((current) => ({ ...current, name }))}
-                placeholder="Trip name"
-                accessibilityLabel="Trip name"
-              />
-            </Field>
-            <DestinationStep draft={form.draft} onChange={patchDraft} />
+            <TripNameField
+              draft={{
+                name: form.name,
+                isTripNameUserEdited: form.isTripNameUserEdited,
+              }}
+              onChangeName={(name) => {
+                const namePatch = createTripDraftNameInputPatch(name);
+                setForm((current) => ({
+                  ...current,
+                  name: namePatch.isTripNameUserEdited ? namePatch.name : '',
+                  isTripNameUserEdited: namePatch.isTripNameUserEdited ?? false,
+                }));
+              }}
+              label="Trip name (optional)"
+            />
+            <DestinationStep
+              draft={form.draft}
+              onChange={patchDraft}
+              dateValidationMode="edit-existing"
+            />
           </>
         );
       case 'trip-context':
@@ -436,6 +505,7 @@ export function TripSectionEditScreen() {
             draft={form.draft}
             onToggleTag={toggleTripContextTag}
             onAddTag={addTripContextTag}
+            validationMessage={tripContextValidationMessage}
           />
         );
       case 'accommodation':
@@ -552,7 +622,7 @@ export function TripSectionEditScreen() {
         <PrimaryButton
           label={getSectionSaveLabel(section, saveLoading)}
           onPress={handleSave}
-          disabled={saveLoading}
+          disabled={saveLoading || !canSaveSection}
         />
         {saveLoading ? <ActivityIndicator size="small" color={theme.colors.primary} style={styles.saveSpinner} /> : null}
       </View>

@@ -1,15 +1,15 @@
 import { Feather } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PACK_SHOPPING_FILTER_INTRO } from '@/constants/product-brand';
 import { AppScreen } from '@/components/ui/app-screen';
 import { AppText } from '@/components/ui/app-text';
 import { ProgressRing, ProgressRingLabel } from '@/components/ui/progress-ring';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { profileNeedsImportantFirstTimeSetup } from '@/domain/important-profile-setup';
-import { getDestinationLabel } from '@/domain/destination';
 import { formatRange } from '@/domain/dates';
 import { formatPackingListProfileName } from '@/domain/packing-list-display';
 import {
@@ -20,13 +20,14 @@ import type { PackingCategory, PackingItem } from '@/domain/packing-item';
 import { packingStatsForList } from '@/domain/packing-stats';
 import { useAcknowledgePostCreateNavigation } from '@/features/trip-creation/hooks/use-acknowledge-post-create-navigation';
 import { AddItemSheet } from '@/features/packing/components/add-item-sheet';
-import { PackFilterSheet } from '@/features/packing/components/pack-filter-sheet';
+import { PackFilterButton, PackFilterSheet } from '@/features/packing/components/pack-filter-sheet';
 import {
   PackTripMenuButton,
   PackTripMenuSheet,
   type PackTripMenuAction,
 } from '@/features/packing/components/pack-trip-menu-sheet';
 import { ImportantNotConfiguredNotice } from '@/features/packing/components/important-not-configured-notice';
+import { TripReadOnlyBanner } from '@/features/packing/components/trip-read-only-banner';
 import { ImportantSnapshotNotice } from '@/features/packing/components/important-snapshot-notice';
 import { PackingListPickerSheet } from '@/features/packing/components/packing-list-picker-sheet';
 import { buildEditTripHref } from '@/features/trip-edit/utils/edit-trip-navigation';
@@ -43,8 +44,11 @@ import {
   groupItemsByCategory,
   type PackingFilter,
 } from '@/features/packing/utils/group-items';
+import { shouldRedirectPackTabToListPicker } from '@/features/packing/utils/pack-multi-list-redirect';
 import { useProfile } from '@/hooks/use-profile';
 import { useTrips } from '@/hooks/use-trips';
+import { TripIdentityTitle } from '@/features/trips/components/trip-identity-title';
+import { useActiveTripReadOnly } from '@/features/trips/hooks/use-active-trip-read-only';
 import { useTheme } from '@/hooks/use-theme';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 import { fabShadow } from '@/theme/shadows';
@@ -60,8 +64,17 @@ export function PackScreen() {
   useAcknowledgePostCreateNavigation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { activeTrip, activeTripId, activePackingList, activePackingListId, selectActivePackingList, togglePacked, markItemPurchased, syncImportantSnapshotForList } =
-    useTrips();
+  const {
+    activeTrip,
+    activeTripId,
+    activePackingList,
+    activePackingListId,
+    isCommitDraftInFlight,
+    selectActivePackingList,
+    togglePacked,
+    markItemPurchased,
+    syncImportantSnapshotForList,
+  } = useTrips();
   const {
     getImportantConfigForProfile,
     getEnabledImportantItemsForProfile,
@@ -84,6 +97,7 @@ export function PackScreen() {
   const [tripMenuVisible, setTripMenuVisible] = useState(false);
 
   const hasMultipleLists = (activeTrip?.packingLists.length ?? 0) > 1;
+  const tripReadOnly = useActiveTripReadOnly(activeTrip);
 
   const activeImportantProfileId = activePackingList
     ? resolveImportantProfileId(activePackingList.profileSnapshot)
@@ -108,11 +122,29 @@ export function PackScreen() {
     : '';
   const activeImportantUpdatedAt = activeImportantConfig?.updatedAt;
 
-  useEffect(() => {
-    if (activeTrip && hasMultipleLists && !activePackingListId) {
+  useFocusEffect(
+    useCallback(() => {
+      if (
+        !shouldRedirectPackTabToListPicker({
+          isPackFocused: true,
+          isCommitDraftInFlight,
+          hasActiveTrip: Boolean(activeTrip),
+          hasMultipleLists,
+          activePackingListId,
+        })
+      ) {
+        return;
+      }
+
       router.replace('/(tabs)/pack/select-list');
-    }
-  }, [activeTrip, activePackingListId, hasMultipleLists, router]);
+    }, [
+      activePackingListId,
+      activeTrip,
+      hasMultipleLists,
+      isCommitDraftInFlight,
+      router,
+    ]),
+  );
 
   const packingItems = useMemo(
     () => activePackingList?.items ?? [],
@@ -140,6 +172,7 @@ export function PackScreen() {
   const importantNoticeDismissed = importantNoticeDismissedByKey[importantNoticeKey] ?? false;
 
   const showImportantNotConfiguredNotice =
+    !tripReadOnly &&
     Boolean(activeTrip) &&
     Boolean(activeImportantProfileId) &&
     activeImportantConfig !== null &&
@@ -156,7 +189,7 @@ export function PackScreen() {
   }, [activeTrip, activeEnabledImportantItems, activeIsImportantFeatureActive, packingItems]);
 
   const showImportantStaleNotice = useMemo(() => {
-    if (!activeTrip || !activePackingListId || !importantSnapshotStale) {
+    if (tripReadOnly || !activeTrip || !activePackingListId || !importantSnapshotStale) {
       return false;
     }
 
@@ -171,6 +204,7 @@ export function PackScreen() {
     activeTrip,
     importantSnapshotStale,
     isImportantStaleNoticeDismissed,
+    tripReadOnly,
   ]);
 
   const grouped = useMemo(() => {
@@ -204,6 +238,10 @@ export function PackScreen() {
 
   const handleCheckboxPress = useCallback(
     (itemId: string) => {
+      if (tripReadOnly) {
+        return;
+      }
+
       if (filter === 'buy') {
         markItemPurchased(itemId);
         return;
@@ -211,7 +249,7 @@ export function PackScreen() {
 
       togglePacked(itemId);
     },
-    [filter, markItemPurchased, togglePacked],
+    [filter, markItemPurchased, togglePacked, tripReadOnly],
   );
 
   const handleOpenProfileImportant = useCallback(() => {
@@ -224,12 +262,12 @@ export function PackScreen() {
   }, [activeImportantProfileId, requestOpenImportantEditor, router]);
 
   const handleUpdateImportantSnapshot = useCallback(() => {
-    if (!activeTrip || !activePackingListId) {
+    if (tripReadOnly || !activeTrip || !activePackingListId) {
       return;
     }
 
     syncImportantSnapshotForList(activeTrip.id, activePackingListId, activeImportantItems);
-  }, [activeImportantItems, activePackingListId, activeTrip, syncImportantSnapshotForList]);
+  }, [activeImportantItems, activePackingListId, activeTrip, syncImportantSnapshotForList, tripReadOnly]);
 
   const handleKeepImportantSnapshot = useCallback(() => {
     if (!activeTrip || !activePackingListId) {
@@ -246,6 +284,10 @@ export function PackScreen() {
 
   const handleOpenItemSettings = useCallback(
     (itemId: string) => {
+      if (tripReadOnly) {
+        return;
+      }
+
       const item = packingItems.find((entry) => entry.id === itemId);
       if (!item) {
         return;
@@ -253,7 +295,7 @@ export function PackScreen() {
 
       setSettingsItemId(itemId);
     },
-    [packingItems],
+    [packingItems, tripReadOnly],
   );
 
   const handleCloseItemSettings = useCallback(() => {
@@ -274,18 +316,17 @@ export function PackScreen() {
         case 'back-to-trips':
           router.navigate('/(tabs)');
           return;
-        case 'filter':
-          setFilterVisible(true);
-          return;
         case 'insights':
           router.push('/(tabs)/pack/overview');
           return;
         case 'edit-trip':
-          router.push(buildEditTripHref('pack'));
+          if (!tripReadOnly) {
+            router.push(buildEditTripHref('pack'));
+          }
           return;
       }
     },
-    [router],
+    [router, tripReadOnly],
   );
 
   if (!activeTrip) {
@@ -334,9 +375,7 @@ export function PackScreen() {
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
         <View style={styles.headerTop}>
           <View style={styles.headerCopy}>
-            <AppText variant="title" numberOfLines={1} style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
-              {getDestinationLabel(activeTrip.destination)}
-            </AppText>
+            <TripIdentityTitle trip={activeTrip} layout="inline" packScreenContext />
             <View style={styles.headerMetaRow}>
               <AppText variant="bodySmall" color="mutedForeground" style={styles.headerMetaCopy}>
                 {formatRange(activeTrip.startDate, activeTrip.endDate)} · {stats.packed} of {stats.total} packed
@@ -379,7 +418,10 @@ export function PackScreen() {
             </Pressable>
           ) : null}
 
-          <PackTripMenuButton onPress={() => setTripMenuVisible(true)} />
+          <View style={styles.headerToolbarActions}>
+            <PackFilterButton activeFilter={filter} onPress={() => setFilterVisible(true)} />
+            <PackTripMenuButton onPress={() => setTripMenuVisible(true)} />
+          </View>
         </View>
       </View>
 
@@ -395,6 +437,7 @@ export function PackScreen() {
         ]}
         ListHeaderComponent={
           <>
+            <TripReadOnlyBanner visible={tripReadOnly} />
             {showImportantNotConfiguredNotice && activeProfileLabel ? (
               <ImportantNotConfiguredNotice
                 profileLabel={activeProfileLabel}
@@ -419,7 +462,7 @@ export function PackScreen() {
               <View style={[styles.shoppingBanner, { backgroundColor: `${theme.colors.buy}1A`, borderColor: `${theme.colors.buy}4D` }]}>
                 <Feather name="shopping-bag" size={16} color={theme.colors.buyForeground} />
                 <AppText variant="caption" style={{ color: theme.colors.buyForeground, flex: 1, lineHeight: 18 }}>
-                  These are items Trove thinks you&apos;ll need to buy before you go. Toggle any item&apos;s &quot;Need to buy&quot; to manage this list.
+                  {PACK_SHOPPING_FILTER_INTRO}
                 </AppText>
               </View>
             ) : null}
@@ -431,12 +474,16 @@ export function PackScreen() {
             {packingItems.length === 0 ? (
               <>
                 <AppText variant="bodySemiBold" style={styles.emptyTitle}>
-                  Your packing list is empty
+                  {tripReadOnly ? 'This packing list is empty' : 'Your packing list is empty'}
                 </AppText>
                 <AppText variant="bodySmall" color="mutedForeground" style={styles.emptyCopy}>
-                  Add your first item to start packing.
+                  {tripReadOnly
+                    ? 'There are no items on this list.'
+                    : 'Add your first item to start packing.'}
                 </AppText>
-                <PrimaryButton label="Add item" onPress={() => setAdding(true)} />
+                {!tripReadOnly ? (
+                  <PrimaryButton label="Add item" onPress={() => setAdding(true)} />
+                ) : null}
               </>
             ) : (
               <AppText variant="bodySmall" color="mutedForeground" style={styles.emptyCopy}>
@@ -473,6 +520,7 @@ export function PackScreen() {
             items={item.items}
             travelers={activeTrip.travelers}
             checkboxIntent={checkboxIntent}
+            readOnly={tripReadOnly}
             onCheckboxPress={handleCheckboxPress}
             onOpenSettings={handleOpenItemSettings}
           />
@@ -480,23 +528,25 @@ export function PackScreen() {
         SectionSeparatorComponent={() => <View style={styles.sectionGap} />}
       />
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Add item"
-        onPress={() => setAdding(true)}
-        style={[
-          styles.fab,
-          {
-            backgroundColor: theme.colors.primary,
-            bottom: Math.max(insets.bottom, 16) + 8,
-          },
-          fabShadow(),
-        ]}>
-        <Feather name="plus" size={24} color={theme.colors.primaryForeground} />
-      </Pressable>
+      {!tripReadOnly ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add item"
+          onPress={() => setAdding(true)}
+          style={[
+            styles.fab,
+            {
+              backgroundColor: theme.colors.primary,
+              bottom: Math.max(insets.bottom, 16) + 8,
+            },
+            fabShadow(),
+          ]}>
+          <Feather name="plus" size={24} color={theme.colors.primaryForeground} />
+        </Pressable>
+      ) : null}
 
-      <AddItemSheet visible={adding} onClose={() => setAdding(false)} />
-      {settingsItem ? (
+      {!tripReadOnly ? <AddItemSheet visible={adding} onClose={() => setAdding(false)} /> : null}
+      {!tripReadOnly && settingsItem ? (
         <PackingItemSettingsSheet
           key={settingsItem.id}
           item={settingsItem}
@@ -527,7 +577,7 @@ export function PackScreen() {
 
       <PackTripMenuSheet
         visible={tripMenuVisible}
-        activeFilter={filter}
+        allowEditTrip={!tripReadOnly}
         onSelect={handleTripMenuAction}
         onClose={() => setTripMenuVisible(false)}
       />
@@ -577,6 +627,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 6,
     rowGap: 6,
+  },
+  headerToolbarActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 0,
+    marginLeft: 'auto',
   },
   listSwitcher: {
     flexDirection: 'row',

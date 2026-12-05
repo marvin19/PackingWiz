@@ -1,4 +1,12 @@
 import { reconcileActivePackingListId } from '@/domain/active-packing-list';
+import {
+  getEditTripDateValidationMessage,
+  validateEditTripSharedDetailsDates,
+} from '@/domain/edit-trip-date-validation';
+import {
+  validateEditTripDestinationInPatch,
+  validateEditTripTripContextInPatch,
+} from '@/domain/edit-trip-shared-details-validation';
 import type { PackingList } from '@/domain/packing-list';
 import type { PackingProfile } from '@/domain/packing-profile';
 import type { ImportantItemsByProfileId } from '@/domain/profile-important-items';
@@ -15,6 +23,7 @@ import {
   type TripPackingRelevantChanges,
   type TripSharedDetailsUserEdit,
 } from '@/domain/trip-edit';
+import { assertTripAllowsMutation } from '@/domain/trip-mutation-policy';
 import { tripToTripDraft } from '@/domain/trip-to-draft';
 import { normalizeTrip } from '@/domain/trip-compatibility';
 import type { TripRepository } from '@/repositories/trips/trip-repository';
@@ -42,6 +51,26 @@ export function updateTripSharedDetails(
   trip: Trip,
   patch: TripSharedDetailsUserEdit,
 ): UpdateTripSharedDetailsResult {
+  assertTripAllowsMutation(trip);
+
+  const dateValidation = validateEditTripSharedDetailsDates(trip, patch);
+  if (!dateValidation.ok) {
+    throw new TripEditError(
+      getEditTripDateValidationMessage(dateValidation) ?? 'Invalid trip dates.',
+      'INVALID_DATE_RANGE',
+    );
+  }
+
+  const destinationValidation = validateEditTripDestinationInPatch(trip, patch);
+  if (!destinationValidation.ok) {
+    throw new TripEditError(destinationValidation.message, 'INVALID_DESTINATION');
+  }
+
+  const tripContextValidation = validateEditTripTripContextInPatch(patch);
+  if (!tripContextValidation.ok) {
+    throw new TripEditError(tripContextValidation.message, 'INVALID_TRIP_CONTEXT');
+  }
+
   const updatedTrip = applyTripSharedDetailsEdit(trip, patch);
 
   return {
@@ -56,6 +85,8 @@ export async function addTravellerToTrip(
   services: { packingGenerator: PackingGenerator },
 ): Promise<AddTravellerToTripResult> {
   const { trip, profile, packingMode, importantByProfileId } = input;
+
+  assertTripAllowsMutation(trip);
 
   if (tripHasPackingProfile(trip, profile)) {
     throw new TripEditError(
@@ -80,6 +111,8 @@ export async function addTravellerToTrip(
 }
 
 export function removeTravellerFromTrip(trip: Trip, input: RemoveTravellerFromTripInput): Trip {
+  assertTripAllowsMutation(trip);
+
   return removeTravellerPackingListFromTrip(trip, input);
 }
 

@@ -53,7 +53,12 @@ export function ImportantSnapshotNotice({
             { backgroundColor: theme.colors.important },
             pressed && styles.pressed,
           ]}>
-          <AppText variant="caption" color="primaryForeground" style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
+          <AppText
+            variant="caption"
+            style={{
+              fontFamily: theme.fontFamilies.sansSemiBold,
+              color: theme.colors.importantActionForeground,
+            }}>
             Update this list
           </AppText>
         </Pressable>

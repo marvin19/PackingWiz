@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type DeleteDraftConfirmSheetProps = {
@@ -27,7 +28,12 @@ export function DeleteDraftConfirmSheet({
   }
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onCancel}
+      {...modalSurfaceAccessibilityProps('Delete this draft?')}>
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
@@ -45,7 +51,9 @@ export function DeleteDraftConfirmSheet({
             },
           ]}>
           <View style={styles.header}>
-            <AppText variant="bodySemiBold">Delete this draft?</AppText>
+            <AppText variant="bodySemiBold" {...modalSheetTitleAccessibilityProps()}>
+              Delete this draft?
+            </AppText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Cancel delete draft"

@@ -8,6 +8,7 @@ import {
   buildRemoveTravellerConfirmTitle,
 } from '@/features/trip-edit/utils/edit-trip-view-model';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type RemoveTravellerConfirmSheetProps = {
@@ -36,7 +37,12 @@ export function RemoveTravellerConfirmSheet({
   const body = buildRemoveTravellerConfirmBody(travellerName);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onCancel}
+      {...modalSurfaceAccessibilityProps(title)}>
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
@@ -54,7 +60,9 @@ export function RemoveTravellerConfirmSheet({
             },
           ]}>
           <View style={styles.header}>
-            <AppText variant="bodySemiBold">{title}</AppText>
+            <AppText variant="bodySemiBold" {...modalSheetTitleAccessibilityProps()}>
+              {title}
+            </AppText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Cancel remove traveller"

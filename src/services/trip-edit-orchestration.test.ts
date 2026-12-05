@@ -13,6 +13,7 @@ import {
   snapshotPackingListsState,
   TripEditError,
 } from '@/domain/trip-edit';
+import { EDIT_TRIP_END_BEFORE_START_MESSAGE } from '@/domain/edit-trip-date-validation';
 import { MockTripRepository } from '@/repositories/trips/mock-trip-repository';
 import type { PackingGenerator } from '@/services/packing/packing-generator';
 import {
@@ -69,8 +70,8 @@ function createMeEmilieTrip(overrides: Partial<TripLike> = {}): Trip {
     name: 'Family trip',
     title: 'Family trip',
     destination: createDestinationFromText('Oslo', 'Norway'),
-    startDate: '2026-07-01',
-    endDate: '2026-07-10',
+    startDate: '2027-07-01',
+    endDate: '2027-07-10',
     tripContext: ['City'],
     accommodation: 'hotel',
     laundry: 'yes',
@@ -174,6 +175,87 @@ describe('updateTripSharedDetails orchestration', () => {
     expect(snapshotPackingListsState(after)).toEqual(beforeLists);
     expect(packingListsStateEqual(before, after)).toBe(true);
     expect(generator.generate).not.toHaveBeenCalled();
+  });
+
+  it('allows name-only edits without changing stored trip dates', () => {
+    const before = createMeEmilieTrip();
+    const { trip: after } = updateTripSharedDetails(before, { name: 'Renamed family trip' });
+
+    expect(after.name).toBe('Renamed family trip');
+    expect(after.startDate).toBe('2027-07-01');
+    expect(after.endDate).toBe('2027-07-10');
+  });
+
+  it('rejects invalid date patches at the orchestration boundary', () => {
+    const before = createMeEmilieTrip();
+
+    expect(() =>
+      updateTripSharedDetails(before, { endDate: '2026-06-01' }),
+    ).toThrow(TripEditError);
+
+    try {
+      updateTripSharedDetails(before, { endDate: '2026-06-01' });
+    } catch (error) {
+      expect(error).toBeInstanceOf(TripEditError);
+      expect((error as TripEditError).code).toBe('INVALID_DATE_RANGE');
+      expect((error as TripEditError).message).toBe(EDIT_TRIP_END_BEFORE_START_MESSAGE);
+    }
+  });
+
+  it('rejects a partial start-only patch when merged dates are invalid (Oct 29 / Oct 18)', () => {
+    const before = {
+      ...createMeEmilieTrip(),
+      startDate: '2026-07-01',
+      endDate: '2026-10-18',
+    };
+
+    expect(() =>
+      updateTripSharedDetails(before, { startDate: '2026-10-29' }),
+    ).toThrow(TripEditError);
+  });
+
+  it('rejects the Oct 29 / Oct 18 range when both dates are in the patch', () => {
+    const before = createMeEmilieTrip();
+
+    expect(() =>
+      updateTripSharedDetails(before, {
+        startDate: '2026-10-29',
+        endDate: '2026-10-18',
+      }),
+    ).toThrow(TripEditError);
+  });
+
+  it('rejects an empty destination patch at the orchestration boundary', () => {
+    const before = createMeEmilieTrip();
+    const beforeLists = snapshotPackingListsState(before);
+
+    expect(() =>
+      updateTripSharedDetails(before, {
+        destination: createDestinationFromText(''),
+      }),
+    ).toThrow(TripEditError);
+
+    try {
+      updateTripSharedDetails(before, { destination: createDestinationFromText('') });
+    } catch (error) {
+      expect(error).toBeInstanceOf(TripEditError);
+      expect((error as TripEditError).code).toBe('INVALID_DESTINATION');
+    }
+
+    expect(snapshotPackingListsState(before)).toEqual(beforeLists);
+  });
+
+  it('rejects an empty trip context patch at the orchestration boundary', () => {
+    const before = createMeEmilieTrip();
+
+    expect(() => updateTripSharedDetails(before, { tripContext: [] })).toThrow(TripEditError);
+
+    try {
+      updateTripSharedDetails(before, { tripContext: [] });
+    } catch (error) {
+      expect(error).toBeInstanceOf(TripEditError);
+      expect((error as TripEditError).code).toBe('INVALID_TRIP_CONTEXT');
+    }
   });
 });
 
@@ -356,6 +438,40 @@ describe('removeTravellerFromTrip orchestration', () => {
     expect(() =>
       removeTravellerFromTrip(singleListTrip, { packingListId: singleListTrip.packingLists[0].id }),
     ).toThrow(/only packing list/);
+  });
+});
+
+describe('completed trip read-only guards (PW-004E-A)', () => {
+  function createPastTrip(): Trip {
+    return normalizeTrip({
+      ...createMeEmilieTrip(),
+      endDate: '2020-01-01',
+      startDate: '2019-12-20',
+      status: 'upcoming',
+    } as TripLike);
+  }
+
+  it('rejects shared-details updates on completed trips', () => {
+    const trip = createPastTrip();
+    expect(() => updateTripSharedDetails(trip, { note: 'Nope' })).toThrow(
+      expect.objectContaining({ code: 'TRIP_READ_ONLY' }),
+    );
+  });
+
+  it('rejects traveller add/remove on completed trips', async () => {
+    const trip = createPastTrip();
+    const { generator } = createTrackingGenerator();
+
+    await expect(
+      addTravellerToTrip(
+        { trip, profile: jonasProfile, packingMode: 'manual' },
+        { packingGenerator: generator },
+      ),
+    ).rejects.toMatchObject({ code: 'TRIP_READ_ONLY' });
+
+    expect(() =>
+      removeTravellerFromTrip(trip, { packingListId: trip.packingLists[1]!.id }),
+    ).toThrow(expect.objectContaining({ code: 'TRIP_READ_ONLY' }));
   });
 });
 

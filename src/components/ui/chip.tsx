@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -14,16 +15,18 @@ export function Chip({ label, selected, onPress }: ChipProps) {
   const theme = useTheme();
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <FocusablePressable
+      accessibilityRole="checkbox"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      accessibilityState={{ checked: selected }}
       onPress={onPress}
+      webToggleOnSpace
+      focusRingRadius={9999}
       style={({ pressed }) => [
         styles.chip,
         {
           backgroundColor: selected ? theme.colors.primary : theme.colors.card,
-          borderColor: selected ? theme.colors.primary : theme.colors.border,
+          borderColor: selected ? theme.colors.primary : theme.colors.controlBorder,
         },
         pressed && styles.pressed,
       ]}>
@@ -32,13 +35,14 @@ export function Chip({ label, selected, onPress }: ChipProps) {
       ) : null}
       <AppText
         variant="bodySmall"
+        importantForAccessibility="no"
         style={{
           color: selected ? theme.colors.primaryForeground : theme.colors.foreground,
           fontFamily: theme.fontFamilies.sansMedium,
         }}>
         {label}
       </AppText>
-    </Pressable>
+    </FocusablePressable>
   );
 }
 

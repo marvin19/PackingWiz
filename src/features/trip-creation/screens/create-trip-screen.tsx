@@ -15,7 +15,7 @@ import { getDestinationLabel } from '@/domain/destination';
 import { BAG_TYPES } from '@/domain/catalog';
 import type { Bag, BagType } from '@/domain/bag';
 import type { AccommodationId, LaundryOption } from '@/domain/trip';
-import { createUserEditedTripDraftNamePatch } from '@/domain/trip-draft-naming';
+import { createTripDraftNameInputPatch } from '@/domain/trip-draft-naming';
 import { findTripContextTag, tripContextIncludes } from '@/domain/trip-context-tags';
 import {
   createDraftProfile,
@@ -39,6 +39,7 @@ import {
   parseWizardReturnToParam,
   parseWizardStepKeyParam,
 } from '@/features/trip-creation/utils/wizard-navigation';
+import { getWizardStepContinueBlockReason } from '@/features/trip-creation/utils/wizard-continue-hint';
 import {
   canProceedFromStepId,
   wizardContinueLabel,
@@ -81,6 +82,10 @@ export function CreateTripScreen() {
   const continueLabel = wizardContinueLabel(stepIndex, activeSteps.length, {
     returnToSummary: isEditingFromSummary,
   });
+  const continueHint = useMemo(
+    () => getWizardStepContinueBlockReason(currentStepId, normalizedDraft),
+    [currentStepId, normalizedDraft],
+  );
 
   useEffect(() => {
     if (!requestedStepKey) {
@@ -190,7 +195,7 @@ export function CreateTripScreen() {
 
   const handleTripNameChange = useCallback(
     (name: string) => {
-      setDraft(createUserEditedTripDraftNamePatch(name));
+      setDraft(createTripDraftNameInputPatch(name));
     },
     [setDraft],
   );
@@ -301,7 +306,13 @@ export function CreateTripScreen() {
   const renderStep = (stepId: WizardStepId) => {
     switch (stepId) {
       case 'destination':
-        return <DestinationStep draft={normalizedDraft} onChange={setDraft} />;
+        return (
+          <DestinationStep
+            draft={normalizedDraft}
+            onChange={setDraft}
+            onChangeName={handleTripNameChange}
+          />
+        );
       case 'trip-context':
         return (
           <TripContextStep
@@ -397,13 +408,18 @@ export function CreateTripScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <AppText variant="heading" style={styles.stepTitle}>
+          <AppText headingLevel={2} variant="heading" style={styles.stepTitle}>
             {wizardStepTitle(currentStepId)}
           </AppText>
           {renderStep(currentStepId)}
         </ScrollView>
 
-        <WizardFooter label={continueLabel} disabled={!canContinue} onPress={handleContinue} />
+        <WizardFooter
+          label={continueLabel}
+          disabled={!canContinue}
+          continueHint={continueHint}
+          onPress={handleContinue}
+        />
       </KeyboardAvoidingView>
     </AppScreen>
   );

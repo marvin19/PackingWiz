@@ -10,7 +10,7 @@ Operational guide for coding agents (Cursor, Codex, etc.) working in this reposi
 
 | Layer | Choice |
 |-------|--------|
-| App | React Native (Expo SDK **57**) |
+| App | React Native (Expo SDK **58**) |
 | Language | TypeScript |
 | Navigation | Expo Router (`src/app/`) |
 | Styling | React Native `StyleSheet` + semantic tokens in `src/theme/` |
@@ -19,7 +19,7 @@ Operational guide for coding agents (Cursor, Codex, etc.) working in this reposi
 | Backend | Supabase planned/opt-in; schema exists but not production-default |
 | Reference UI | `v0-prototype/` — **read-only reference, never modify** |
 
-**Expo docs:** read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing Expo-specific code.
+**Expo docs:** read the exact versioned docs at https://docs.expo.dev/versions/v58.0.0/ before writing Expo-specific code.
 
 **Do not introduce:** Next.js, shadcn, Tailwind, NativeWind, or other web-first UI stacks.
 
@@ -133,6 +133,10 @@ When implementing changes:
 8. Do **not push** unless explicitly asked
 
 For Multi-person Packing work: keep MP sub-phases (**MP1**–**MP5**) as separate, reviewable commits.
+
+### Node.js (Expo SDK 58)
+
+Use **Node.js 22.23.2** (see `.nvmrc`; minimum for SDK 58 tooling is **22.13.x**). With [nvm](https://github.com/nvm-sh/nvm): `nvm use` in the repo root. Install dependencies with `npm ci` when the lockfile is current, or `npm install` after `package.json` changes.
 
 ---
 

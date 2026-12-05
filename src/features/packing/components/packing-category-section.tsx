@@ -14,7 +14,10 @@ import {
 } from '@/features/packing/components/packing-list-layout';
 import { getCategoryIcon } from '@/features/packing/utils/category-icons';
 import { useTrips } from '@/hooks/use-trips';
+import { hitSlopToMinTouchTarget } from '@/lib/compact-touch-target';
 import { useTheme } from '@/hooks/use-theme';
+
+const packingCategoryChevronHitSlop = hitSlopToMinTouchTarget(PACKING_ITEM_ACTION_SIZE);
 
 type PackingCategorySectionProps = {
   category: PackingCategory;
@@ -61,7 +64,7 @@ export function PackingCategoryHeader({
   const titleColor = isImportant
     ? theme.colors.importantForeground
     : allPacked
-      ? theme.colors.success
+      ? theme.colors.successForeground
       : theme.colors.foreground;
 
   return (
@@ -87,7 +90,9 @@ export function PackingCategoryHeader({
           }}>
           {category}
         </AppText>
-        <AppText variant="caption" color={allPacked && !isImportant ? 'success' : 'mutedForeground'}>
+        <AppText
+          variant="caption"
+          color={allPacked && !isImportant ? 'successForeground' : 'mutedForeground'}>
           {packedCount}/{items.length}
         </AppText>
       </Pressable>
@@ -96,6 +101,7 @@ export function PackingCategoryHeader({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={collapsed ? `Expand ${category}` : `Collapse ${category}`}
+          hitSlop={packingCategoryChevronHitSlop}
           onPress={onToggleCollapsed}
           style={styles.chevronButton}>
           <Feather
@@ -132,7 +138,7 @@ export function PackingCategorySection({
         onToggleCollapsed={onToggleCollapsed}
       />
 
-      {!collapsed ? (
+      {!collapsed && items.length > 0 ? (
         <PackingCategoryItemList
           category={category}
           items={items}

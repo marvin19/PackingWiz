@@ -8,17 +8,22 @@ import { ScreenHeader } from '@/components/navigation/screen-header';
 import { AppScreen } from '@/components/ui/app-screen';
 import { AppText } from '@/components/ui/app-text';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { TripEditPackingNoticeBanner } from '@/features/trip-edit/components/trip-edit-packing-notice-banner';
 import { TripSummaryDetailsContent } from '@/features/trip-creation/components/trip-summary-details-content';
 import {
   parseEditTripReturnTo,
   resolveEditTripReturnPath,
 } from '@/features/trip-edit/utils/edit-trip-navigation';
 import { getTripDetailsFactsFromTrip } from '@/features/trip-edit/utils/trip-details-facts';
+import { useTripEditPackingNotice } from '@/features/trip-edit/hooks/use-trip-edit-packing-notice';
 import {
   buildTripDetailsSectionHref,
   getTripSummaryDetailsScreenTitle,
 } from '@/features/trip-edit/utils/trip-details-navigation';
-import { getTripDetailsDoneLabel } from '@/features/trip-edit/utils/edit-trip-view-model';
+import {
+  getTripDetailsDoneLabel,
+} from '@/features/trip-edit/utils/edit-trip-view-model';
+import { useActiveTripReadOnly } from '@/features/trips/hooks/use-active-trip-read-only';
 import { useTrips } from '@/hooks/use-trips';
 import { useTheme } from '@/hooks/use-theme';
 import { screenPaddingHorizontal, spacing } from '@/theme/spacing';
@@ -30,6 +35,8 @@ export function TripDetailsScreen() {
   const params = useLocalSearchParams<{ returnTo?: string }>();
   const returnTo = parseEditTripReturnTo(params.returnTo);
   const { activeTrip, activeTripId } = useTrips();
+  const tripReadOnly = useActiveTripReadOnly(activeTrip);
+  const showPackingNotice = useTripEditPackingNotice();
 
   const facts = useMemo(
     () => (activeTrip ? getTripDetailsFactsFromTrip(activeTrip) : null),
@@ -38,9 +45,29 @@ export function TripDetailsScreen() {
 
   const openSection = useCallback(
     (section: Parameters<typeof buildTripDetailsSectionHref>[0]) => {
+      if (tripReadOnly) {
+        return;
+      }
+
       router.push(buildTripDetailsSectionHref(section, returnTo));
     },
-    [returnTo, router],
+    [returnTo, router, tripReadOnly],
+  );
+
+  const editHandlers = useMemo(
+    () =>
+      tripReadOnly
+        ? {}
+        : {
+            onEditTripName: () => openSection('destination'),
+            onEditDestination: () => openSection('destination'),
+            onEditTripContext: () => openSection('trip-context'),
+            onEditStayingIn: () => openSection('accommodation'),
+            onEditPackingFor: () => openSection('packing-for'),
+            onEditPackingIn: () => openSection('bags'),
+            onEditNote: () => openSection('note'),
+          },
+    [openSection, tripReadOnly],
   );
 
   const handleDone = useCallback(() => {
@@ -71,7 +98,7 @@ export function TripDetailsScreen() {
       <ScreenHeader
         title={getTripSummaryDetailsScreenTitle('existing')}
         onClose={handleDone}
-        closeAccessibilityLabel="Done editing trip details"
+        closeAccessibilityLabel={tripReadOnly ? 'Close trip details' : 'Done editing trip details'}
       />
 
       <ScrollView
@@ -80,18 +107,8 @@ export function TripDetailsScreen() {
           { paddingBottom: Math.max(insets.bottom, 24) + 96 },
         ]}
         showsVerticalScrollIndicator={false}>
-        <TripSummaryDetailsContent
-          mode="existing"
-          facts={facts}
-          editHandlers={{
-            onEditDestination: () => openSection('destination'),
-            onEditTripContext: () => openSection('trip-context'),
-            onEditStayingIn: () => openSection('accommodation'),
-            onEditPackingFor: () => openSection('packing-for'),
-            onEditPackingIn: () => openSection('bags'),
-            onEditNote: () => openSection('note'),
-          }}
-        />
+        {showPackingNotice ? <TripEditPackingNoticeBanner /> : null}
+        <TripSummaryDetailsContent mode="existing" facts={facts} editHandlers={editHandlers} />
       </ScrollView>
 
       <View

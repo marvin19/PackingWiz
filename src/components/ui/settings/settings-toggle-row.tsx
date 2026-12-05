@@ -46,11 +46,11 @@ export function SettingsToggleRow({
         onValueChange={onValueChange}
         disabled={disabled}
         trackColor={{
-          false: theme.colors.muted,
+          false: theme.colors.controlBorder,
           true: theme.colors.primary,
         }}
-        thumbColor={theme.colors.background}
-        ios_backgroundColor={theme.colors.muted}
+        thumbColor={theme.colors.card}
+        ios_backgroundColor={theme.colors.controlBorder}
       />
     </View>
   );

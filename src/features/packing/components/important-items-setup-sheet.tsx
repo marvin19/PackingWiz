@@ -16,13 +16,20 @@ import { AppTextInput } from '@/components/ui/field';
 import { AppText } from '@/components/ui/app-text';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { formatImportantUpdatedAt } from '@/domain/dates';
+import {
+  ADD_ANOTHER_IMPORTANT_ITEM_PLACEHOLDER,
+  importantItemFirstRowPlaceholder,
+} from '@/domain/important-item-examples';
 import { dedupeImportantItemNames } from '@/domain/important-items-preferences';
+import type { PackingProfile } from '@/domain/packing-profile';
 import { useTheme } from '@/hooks/use-theme';
+import { modalSheetTitleAccessibilityProps, modalSurfaceAccessibilityProps } from '@/lib/form-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 type ImportantItemsSetupSheetProps = {
   visible: boolean;
   profileLabel?: string;
+  profile?: Pick<PackingProfile, 'isSelf' | 'age'>;
   initialNames?: string[];
   isConfigured?: boolean;
   isEnabled?: boolean;
@@ -44,6 +51,7 @@ function draftRowsFromInitialNames(initialNames?: string[]): string[] {
 export function ImportantItemsSetupSheet({
   visible,
   profileLabel,
+  profile,
   initialNames,
   isConfigured = false,
   isEnabled = true,
@@ -60,6 +68,9 @@ export function ImportantItemsSetupSheet({
   const isEmptyConfigured = isConfigured && (initialNames?.length ?? 0) === 0;
   const showEnabledToggle = isConfigured && onEnabledChange;
   const editingDisabled = showEnabledToggle && !isEnabled;
+  const firstRowPlaceholder = importantItemFirstRowPlaceholder(
+    profile ?? { isSelf: true, age: undefined },
+  );
 
   const loadDraft = () => {
     setRows(draftRowsFromInitialNames(initialNames));
@@ -137,7 +148,8 @@ export function ImportantItemsSetupSheet({
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
-      onShow={loadDraft}>
+      onShow={loadDraft}
+      {...modalSurfaceAccessibilityProps(title)}>
       <KeyboardAvoidingView
         style={[styles.screen, { backgroundColor: theme.colors.background }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -152,7 +164,10 @@ export function ImportantItemsSetupSheet({
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={handleClose} hitSlop={8}>
             <Feather name="x" size={22} color={theme.colors.foreground} />
           </Pressable>
-          <AppText variant="bodySemiBold" style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
+          <AppText
+            variant="bodySemiBold"
+            style={{ fontFamily: theme.fontFamilies.displayExtraBold }}
+            {...modalSheetTitleAccessibilityProps()}>
             {title}
           </AppText>
           <View style={styles.headerSpacer} />
@@ -206,7 +221,9 @@ export function ImportantItemsSetupSheet({
                 <AppTextInput
                   value={row}
                   onChangeText={(value) => updateRow(index, value)}
-                  placeholder={index === 0 ? 'e.g. Insulin' : 'Add another item'}
+                  placeholder={
+                    index === 0 ? firstRowPlaceholder : ADD_ANOTHER_IMPORTANT_ITEM_PLACEHOLDER
+                  }
                   accessibilityLabel={`Important item ${index + 1}`}
                   editable={!editingDisabled}
                   style={[styles.input, editingDisabled && styles.inputDisabled]}

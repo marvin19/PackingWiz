@@ -1,10 +1,17 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
+import { hitSlopToMinTouchTarget } from '@/lib/compact-touch-target';
+import { SCREEN_HEADING_LEVEL } from '@/lib/heading-accessibility';
 import { useTheme } from '@/hooks/use-theme';
 import { screenPaddingHorizontal } from '@/theme/spacing';
+
+const SCREEN_HEADER_BUTTON_VISIBLE_SIZE = 36;
+const screenHeaderButtonHitSlop = hitSlopToMinTouchTarget(SCREEN_HEADER_BUTTON_VISIBLE_SIZE);
 
 type ScreenHeaderProps = {
   title: string;
@@ -36,29 +43,37 @@ export function ScreenHeader({
         },
       ]}>
       {onBack ? (
-        <Pressable
+        <FocusablePressable
           accessibilityRole="button"
           accessibilityLabel="Go back"
+          hitSlop={screenHeaderButtonHitSlop}
           onPress={onBack}
+          focusRingRadius={12}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
           <Feather name="chevron-left" size={24} color={theme.colors.foreground} />
-        </Pressable>
+        </FocusablePressable>
       ) : (
         <View style={styles.backPlaceholder} />
       )}
 
-      <AppText variant="bodySemiBold" style={styles.title} numberOfLines={1}>
+      <AppText
+        headingLevel={SCREEN_HEADING_LEVEL}
+        variant="bodySemiBold"
+        style={styles.title}
+        numberOfLines={1}>
         {title}
       </AppText>
 
       {onClose ? (
-        <Pressable
+        <FocusablePressable
           accessibilityRole="button"
           accessibilityLabel={closeAccessibilityLabel}
+          hitSlop={screenHeaderButtonHitSlop}
           onPress={onClose}
+          focusRingRadius={12}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
           <Feather name="x" size={22} color={theme.colors.foreground} />
-        </Pressable>
+        </FocusablePressable>
       ) : (
         <View style={styles.backPlaceholder} />
       )}

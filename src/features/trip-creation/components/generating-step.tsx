@@ -17,6 +17,8 @@ export function GeneratingStep({ label, status }: GeneratingStepProps) {
   return (
     <View style={styles.row}>
       <View
+        importantForAccessibility="no"
+        accessibilityElementsHidden
         style={[
           styles.indicator,
           status === 'done'

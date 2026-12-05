@@ -8,6 +8,7 @@ import { getDestinationCountryLabel, getDestinationLabel } from '@/domain/destin
 import { resolveTripDraftName } from '@/domain/trip-draft-naming';
 import { normalizeTripDraft } from '@/domain/trip-draft-profiles';
 import { SummaryImportantSection } from '@/features/trip-creation/components/summary-important-section';
+import { SummaryManualCreateErrorBanner } from '@/features/trip-creation/components/summary-manual-create-error-banner';
 import { SummaryFooter } from '@/features/trip-creation/components/summary-footer';
 import { TripSummaryDetailsContent } from '@/features/trip-creation/components/trip-summary-details-content';
 import { WeatherPreview } from '@/features/trip-creation/components/weather-preview';
@@ -16,6 +17,7 @@ import {
   type WizardStepKey,
 } from '@/features/trip-creation/utils/wizard-navigation';
 import { getPackingForLabel } from '@/features/trip-creation/utils/summary-labels';
+import { buildTripSummaryTripIdentityFromDraft } from '@/features/trip-creation/utils/trip-summary-identity';
 import { resolveLastWizardStepIndex } from '@/features/trip-creation/utils/wizard-steps';
 import { getTripSummaryDetailsScreenTitle } from '@/features/trip-edit/utils/trip-details-navigation';
 import { resolvePostCreatePackHref } from '@/domain/post-create-pack-navigation';
@@ -33,6 +35,7 @@ export function TripSummaryScreen() {
   const { importantByProfileId } = useDraftImportant();
   const normalizedDraft = useMemo(() => normalizeTripDraft(draft), [draft]);
   const [manualCreateLoading, setManualCreateLoading] = useState(false);
+  const [manualCreateFailed, setManualCreateFailed] = useState(false);
 
   const destinationLabel = getDestinationLabel(normalizedDraft.destination);
   const countryLabel = getDestinationCountryLabel(normalizedDraft.destination);
@@ -69,13 +72,15 @@ export function TripSummaryScreen() {
     }
 
     blurActiveElement();
+    setManualCreateFailed(false);
     setManualCreateLoading(true);
 
     try {
       const saved = await commitDraftTrip('manual');
+      setManualCreateFailed(false);
       router.replace(resolvePostCreatePackHref(saved));
     } catch {
-      // Draft is preserved; repositoryError is set in TripsProvider.
+      setManualCreateFailed(true);
     } finally {
       setManualCreateLoading(false);
     }
@@ -101,6 +106,7 @@ export function TripSummaryScreen() {
           mode="create"
           facts={{
             tripNameLabel,
+            tripIdentity: buildTripSummaryTripIdentityFromDraft(normalizedDraft),
             destinationLabel,
             countryLabel,
             startDate: normalizedDraft.startDate,
@@ -131,6 +137,8 @@ export function TripSummaryScreen() {
           }
         />
       </ScrollView>
+
+      {manualCreateFailed ? <SummaryManualCreateErrorBanner /> : null}
 
       <SummaryFooter
         onGenerate={handleGenerate}

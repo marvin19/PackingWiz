@@ -1,8 +1,12 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { FocusablePressable } from '@/components/ui/focusable-pressable';
 import { AppText } from '@/components/ui/app-text';
+import { packingProfileListStyles } from '@/features/trip-creation/components/packing-profile-list-styles';
 import type { ReuseTripTravellerRow } from '@/features/trips/utils/reuse-trip-view-model';
+import { errorMessageAccessibilityProps } from '@/lib/form-accessibility';
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import { useTheme } from '@/hooks/use-theme';
 
 type ReuseTravellerSelectionProps = {
@@ -21,34 +25,48 @@ export function ReuseTravellerSelection({
   const theme = useTheme();
 
   return (
-    <View style={styles.container}>
+    <AccessibleList style={packingProfileListStyles.list} accessibilityLabel="Travellers to include">
       {rows.map((row) => {
         const selected = row.selected;
 
         return (
-          <Pressable
-            key={row.listId}
+          <AccessibleListItem key={row.listId}>
+          <FocusablePressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: selected }}
-            accessibilityLabel={`${row.label}, ${selected ? 'selected' : 'not selected'}`}
+            accessibilityLabel={row.label}
             onPress={() => onToggle(row.listId)}
+            webToggleOnSpace
+            focusRingRadius={16}
             style={({ pressed }) => [
-              styles.row,
+              packingProfileListStyles.row,
               {
                 backgroundColor: theme.colors.card,
-                borderColor: selected ? theme.colors.primary : theme.colors.border,
-                opacity: pressed ? 0.92 : 1,
+                borderColor: theme.colors.border,
               },
+              pressed && packingProfileListStyles.rowPressed,
             ]}>
-            <Feather
-              name={selected ? 'check-square' : 'square'}
-              size={20}
-              color={selected ? theme.colors.primary : theme.colors.mutedForeground}
-            />
-            <AppText variant="bodySmall" style={{ flex: 1, fontFamily: theme.fontFamilies.sansSemiBold }}>
+            <View
+              style={[
+                packingProfileListStyles.selectionIndicatorSlot,
+                {
+                  backgroundColor: selected ? theme.colors.accent : theme.colors.muted,
+                },
+              ]}>
+              <Feather
+                name={selected ? 'check' : 'square'}
+                size={selected ? 14 : 16}
+                color={selected ? theme.colors.primary : theme.colors.mutedForeground}
+              />
+            </View>
+            <AppText
+              variant="bodySmall"
+              numberOfLines={1}
+              style={{ flex: 1, fontFamily: theme.fontFamilies.sansSemiBold }}>
               {row.label}
             </AppText>
-          </Pressable>
+          </FocusablePressable>
+          </AccessibleListItem>
         );
       })}
 
@@ -57,9 +75,9 @@ export function ReuseTravellerSelection({
         accessibilityLabel="Add person"
         onPress={onAddPerson}
         style={({ pressed }) => [
-          styles.addTrigger,
+          packingProfileListStyles.addTrigger,
           { borderColor: theme.colors.border },
-          pressed && styles.pressed,
+          pressed && packingProfileListStyles.addTriggerPressed,
         ]}>
         <Feather name="plus" size={16} color={theme.colors.primary} />
         <AppText variant="bodySmall" color="primary" style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
@@ -68,42 +86,14 @@ export function ReuseTravellerSelection({
       </Pressable>
 
       {error ? (
-        <AppText variant="bodySmall" color="destructive" style={styles.error}>
+        <AppText
+          variant="bodySmall"
+          color="destructive"
+          style={{ lineHeight: 20 }}
+          {...errorMessageAccessibilityProps()}>
           {error}
         </AppText>
       ) : null}
-    </View>
+    </AccessibleList>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    minHeight: 48,
-  },
-  addTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 14,
-    paddingVertical: 14,
-    minHeight: 48,
-  },
-  error: {
-    lineHeight: 20,
-  },
-  pressed: {
-    opacity: 0.92,
-  },
-});

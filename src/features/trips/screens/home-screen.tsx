@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandMark } from '@/components/brand/brand-mark';
 import { AppScreen } from '@/components/ui/app-screen';
 import { AppText } from '@/components/ui/app-text';
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 import { SectionTitle } from '@/components/ui/section-title';
 import { listPreviousTrips, listUpcomingTrips } from '@/domain/trip-selectors';
 import { ContinuePlanningSection } from '@/features/trips/components/continue-planning-section';
@@ -23,12 +24,13 @@ import { buildTripsBrowseHref } from '@/features/trips/utils/trips-browse-naviga
 import { useTripNavigation } from '@/hooks/use-trip-navigation';
 import { useTrips } from '@/hooks/use-trips';
 import { getTimeBasedGreeting, mockUserProfile } from '@/mocks/user-profile';
+import { SCREEN_HEADING_LEVEL } from '@/lib/heading-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 export function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { trips, isLoading, inProgressDraftsOrdered, deleteDraft } = useTrips();
+  const { trips, isLoading, inProgressDraftsOrdered, deleteDraft, deleteTripPermanently } = useTrips();
   const { openTrip, startCreateTrip, resumeDraftTrip } = useTripNavigation();
 
   const upcoming = listUpcomingTrips(trips);
@@ -59,7 +61,9 @@ export function HomeScreen() {
             <AppText variant="bodySmall" color="mutedForeground">
               {getTimeBasedGreeting()}, {mockUserProfile.firstName}
             </AppText>
-            <AppText variant="subheading">Where to next?</AppText>
+            <AppText headingLevel={SCREEN_HEADING_LEVEL} variant="subheading">
+              Where to next?
+            </AppText>
           </View>
         </View>
       </View>
@@ -78,6 +82,7 @@ export function HomeScreen() {
             drafts={inProgressDraftsOrdered}
             onResumeDraft={resumeDraftTrip}
             onDeleteDraft={deleteDraft}
+            viewAllDraftsHref={buildTripsBrowseHref('drafts')}
             onViewAllDrafts={() => router.push(buildTripsBrowseHref('drafts'))}
           />
         ) : null}
@@ -91,11 +96,13 @@ export function HomeScreen() {
           {upcoming.length === 0 ? (
             <TripsEmptyState message="No upcoming trips yet. Plan your next adventure above." />
           ) : (
-            <View style={styles.cardList}>
+            <AccessibleList style={styles.cardList}>
               {upcoming.map((trip) => (
-                <UpcomingTripCard key={trip.id} trip={trip} onPress={openTrip} />
+                <AccessibleListItem key={trip.id}>
+                  <UpcomingTripCard trip={trip} onPress={openTrip} />
+                </AccessibleListItem>
               ))}
-            </View>
+            </AccessibleList>
           )}
         </View>
 
@@ -104,6 +111,8 @@ export function HomeScreen() {
             <PreviousTripsSection
               trips={trips}
               onOpenTrip={openTrip}
+              onDeleteTripPermanently={deleteTripPermanently}
+              viewAllPreviousHref={buildTripsBrowseHref('previous')}
               onViewAllPrevious={() => router.push(buildTripsBrowseHref('previous'))}
             />
           </View>
@@ -113,6 +122,7 @@ export function HomeScreen() {
           <HomeViewAllLink
             label={MANAGE_ALL_TRIPS_LABEL}
             accessibilityLabel={MANAGE_ALL_TRIPS_ACCESSIBILITY_LABEL}
+            href={buildTripsBrowseHref('all')}
             onPress={() => router.push(buildTripsBrowseHref('all'))}
           />
         </View>

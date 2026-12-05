@@ -1,9 +1,10 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import type { PackingProfile } from '@/domain/packing-profile';
 import { formatPackingProfileLabel } from '@/domain/trip-draft-profiles';
+import { packingProfileListStyles } from '@/features/trip-creation/components/packing-profile-list-styles';
 import { useTheme } from '@/hooks/use-theme';
 
 type PackingProfileRowProps = {
@@ -16,27 +17,36 @@ export function PackingProfileRow({ profile, canRemove, onRemove }: PackingProfi
   const theme = useTheme();
   const label = formatPackingProfileLabel(profile);
 
+  const rowSummary = profile.isSelf
+    ? `${label}, selected, your packing list`
+    : `${label}, selected`;
+
   return (
     <View
       style={[
-        styles.row,
+        packingProfileListStyles.row,
         {
           backgroundColor: theme.colors.card,
           borderColor: theme.colors.border,
         },
       ]}>
-      <View style={[styles.checkWrap, { backgroundColor: theme.colors.accent }]}>
+      <View style={[packingProfileListStyles.selectionIndicatorSlot, { backgroundColor: theme.colors.accent }]}>
         <Feather name="check" size={14} color={theme.colors.primary} />
       </View>
-      <View style={styles.copy}>
+      <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={rowSummary}
+        style={packingProfileListStyles.copy}>
         <AppText
           variant="bodySmall"
           numberOfLines={1}
+          importantForAccessibility="no"
           style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
           {label}
         </AppText>
         {profile.isSelf ? (
-          <AppText variant="caption" color="mutedForeground">
+          <AppText variant="caption" color="mutedForeground" importantForAccessibility="no">
             Your packing list
           </AppText>
         ) : null}
@@ -47,44 +57,13 @@ export function PackingProfileRow({ profile, canRemove, onRemove }: PackingProfi
           accessibilityLabel={`Remove ${profile.name}`}
           onPress={onRemove}
           hitSlop={8}
-          style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}>
+          style={({ pressed }) => [
+            packingProfileListStyles.removeButton,
+            pressed && packingProfileListStyles.removePressed,
+          ]}>
           <Feather name="trash-2" size={16} color={theme.colors.mutedForeground} />
         </Pressable>
       ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  checkWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 9999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  copy: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  removeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 9999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-});

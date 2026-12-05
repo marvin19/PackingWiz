@@ -1,15 +1,21 @@
 import { Feather } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import type { PackingProfile } from '@/domain/packing-profile';
-import { availableSavedPackingProfiles } from '@/domain/trip-draft-profiles';
+import {
+  availableSavedPackingProfiles,
+  formatPackingProfileLabel,
+} from '@/domain/trip-draft-profiles';
 import type { TripDraft } from '@/domain/trip-draft';
 import { AddPackingProfileSheet } from '@/features/trip-creation/components/add-packing-profile-sheet';
+import { packingProfileListStyles } from '@/features/trip-creation/components/packing-profile-list-styles';
 import { PackingProfileRow } from '@/features/trip-creation/components/packing-profile-row';
 import { SavedPackingProfileRow } from '@/features/trip-creation/components/saved-packing-profile-row';
+import { savedTravellerAddedAnnouncement } from '@/lib/form-accessibility';
 import { useTheme } from '@/hooks/use-theme';
+import { AccessibleList, AccessibleListItem } from '@/components/ui/accessible-collection';
 
 type PackingProfilesStepProps = {
   draft: TripDraft;
@@ -44,16 +50,17 @@ export function PackingProfilesStep({
         <AppText variant="sectionLabel" color="mutedForeground" style={styles.sectionLabel}>
           Selected
         </AppText>
-        <View style={styles.list}>
+        <AccessibleList style={packingProfileListStyles.list} accessibilityLabel="Selected travellers">
           {draft.packingProfiles.map((profile) => (
-            <PackingProfileRow
-              key={profile.id}
-              profile={profile}
-              canRemove={!profile.isSelf}
-              onRemove={() => onRemoveProfile(profile.id)}
-            />
+            <AccessibleListItem key={profile.id}>
+              <PackingProfileRow
+                profile={profile}
+                canRemove={!profile.isSelf}
+                onRemove={() => onRemoveProfile(profile.id)}
+              />
+            </AccessibleListItem>
           ))}
-        </View>
+        </AccessibleList>
       </View>
 
       {availableSavedProfiles.length > 0 ? (
@@ -61,15 +68,22 @@ export function PackingProfilesStep({
           <AppText variant="sectionLabel" color="mutedForeground" style={styles.sectionLabel}>
             People you&apos;ve packed for before
           </AppText>
-          <View style={styles.list}>
+          <AccessibleList
+            style={packingProfileListStyles.list}
+            accessibilityLabel="People you've packed for before">
             {availableSavedProfiles.map((profile) => (
-              <SavedPackingProfileRow
-                key={profile.id}
-                profile={profile}
-                onSelect={() => onAddSavedProfile(profile)}
-              />
+              <AccessibleListItem key={profile.id}>
+                <SavedPackingProfileRow
+                  profile={profile}
+                  onSelect={() => {
+                    onAddSavedProfile(profile);
+                    const label = formatPackingProfileLabel(profile);
+                    void AccessibilityInfo.announceForAccessibility(savedTravellerAddedAnnouncement(label));
+                  }}
+                />
+              </AccessibleListItem>
             ))}
-          </View>
+          </AccessibleList>
         </View>
       ) : null}
 
@@ -78,9 +92,9 @@ export function PackingProfilesStep({
         accessibilityLabel="Add someone new"
         onPress={() => setAddProfileVisible(true)}
         style={({ pressed }) => [
-          styles.addTrigger,
+          packingProfileListStyles.addTrigger,
           { borderColor: theme.colors.border },
-          pressed && styles.pressed,
+          pressed && packingProfileListStyles.addTriggerPressed,
         ]}>
         <Feather name="plus" size={16} color={theme.colors.primary} />
         <AppText variant="bodySmall" color="primary" style={{ fontFamily: theme.fontFamilies.sansSemiBold }}>
@@ -118,19 +132,6 @@ const styles = StyleSheet.create({
   sectionLabel: {
     letterSpacing: 0.4,
   },
-  list: {
-    gap: 8,
-  },
-  addTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderStyle: 'dashed',
-  },
   infoBanner: {
     flexDirection: 'row',
     gap: 8,
@@ -144,8 +145,5 @@ const styles = StyleSheet.create({
   infoText: {
     flex: 1,
     lineHeight: 18,
-  },
-  pressed: {
-    opacity: 0.95,
   },
 });

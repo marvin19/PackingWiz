@@ -21,6 +21,7 @@ import { profileTravelStats } from '@/features/profile/utils/profile-stats';
 import { useProfile } from '@/hooks/use-profile';
 import { useTrips } from '@/hooks/use-trips';
 import { useTheme } from '@/hooks/use-theme';
+import { SCREEN_HEADING_LEVEL } from '@/lib/heading-accessibility';
 import { screenPaddingHorizontal } from '@/theme/spacing';
 
 export function ProfileScreen() {
@@ -119,7 +120,10 @@ export function ProfileScreen() {
             paddingHorizontal: screenPaddingHorizontal,
           },
         ]}>
-        <AppText variant="title" style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
+        <AppText
+          headingLevel={SCREEN_HEADING_LEVEL}
+          variant="title"
+          style={{ fontFamily: theme.fontFamilies.displayExtraBold }}>
           Profile
         </AppText>
       </View>
@@ -241,6 +245,7 @@ export function ProfileScreen() {
       <ImportantItemsSetupSheet
         visible={importantSetupVisible}
         profileLabel={editingProfileLabel}
+        profile={editingProfile ?? undefined}
         initialNames={editingImportantItems.map((item) => item.name)}
         isConfigured={editingIsConfigured}
         isEnabled={editingIsEnabled}

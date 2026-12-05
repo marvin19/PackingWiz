@@ -1,16 +1,19 @@
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import DateTimePicker, {
+  DateTimePickerAndroid,
+  type DateTimePickerEvent,
+} from '@react-native-community/datetimepicker';
 import { Feather } from '@expo/vector-icons';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Platform,
   Pressable,
   StyleSheet,
   View,
-  type View as ViewType,
 } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { formatDisplayDate, parseDate, toIsoDate } from '@/domain/dates';
+import { startOfLocalCalendarDay } from '@/domain/new-trip-date-validation';
 import { useTheme } from '@/hooks/use-theme';
 import type { ColorToken } from '@/theme/colors';
 
@@ -20,7 +23,62 @@ type DateFieldProps = {
   onChange: (iso: string) => void;
   minimumDate?: Date;
   maximumDate?: Date;
+  required?: boolean;
 };
+
+function dateFieldControlAccessibilityLabel(
+  label: string,
+  value: string,
+  required: boolean,
+): string {
+  const dateLabel = formatDisplayDate(value);
+  return required ? `${label}, required, ${dateLabel}` : `${label}, ${dateLabel}`;
+}
+
+function DateFieldLabel({ label, required = false }: Pick<DateFieldProps, 'label' | 'required'>) {
+  const theme = useTheme();
+
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={required ? `${label}, required` : label}>
+      <AppText variant="bodySmall" style={styles.label}>
+        {label}
+        {required ? (
+          <AppText variant="bodySmall" style={{ color: theme.colors.destructive }}>
+            {' *'}
+          </AppText>
+        ) : null}
+      </AppText>
+    </View>
+  );
+}
+
+function defaultPickerReferenceDate(minimumDate?: Date, maximumDate?: Date): Date {
+  const today = startOfLocalCalendarDay(new Date());
+  const candidate = minimumDate ? startOfLocalCalendarDay(minimumDate) : today;
+  if (maximumDate && candidate.getTime() > maximumDate.getTime()) {
+    return startOfLocalCalendarDay(maximumDate);
+  }
+  return candidate;
+}
+
+function shouldCommitPickerChange(event: DateTimePickerEvent, date: Date | undefined): date is Date {
+  if (!date) {
+    return false;
+  }
+
+  if (Platform.OS === 'android' && event.type === 'dismissed') {
+    return false;
+  }
+
+  if (Platform.OS === 'ios' && event.type === 'dismissed') {
+    return false;
+  }
+
+  return true;
+}
 
 export function DateField(props: DateFieldProps) {
   if (Platform.OS === 'web') {
@@ -34,7 +92,7 @@ export function DateField(props: DateFieldProps) {
   return <AndroidDateField {...props} />;
 }
 
-function WebDateField({ label, value, onChange, minimumDate, maximumDate }: DateFieldProps) {
+function WebDateField({ label, value, onChange, minimumDate, maximumDate, required = false }: DateFieldProps) {
   const theme = useTheme();
   const onChangeRef = useRef(onChange);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -45,7 +103,7 @@ function WebDateField({ label, value, onChange, minimumDate, maximumDate }: Date
     themeRef.current = theme;
   }, [onChange, theme]);
 
-  const attachInput = useCallback((host: ViewType | null) => {
+  const attachInput = useCallback((host: ComponentRef<typeof View> | null) => {
     if (!host) {
       inputRef.current?.remove();
       inputRef.current = null;
@@ -97,10 +155,8 @@ function WebDateField({ label, value, onChange, minimumDate, maximumDate }: Date
 
   return (
     <View style={styles.wrap}>
-      <AppText variant="bodySmall" style={styles.label}>
-        {label}
-      </AppText>
-      <View ref={attachInput} style={styles.webInputHost} />
+      <DateFieldLabel label={label} required={required} />
+      <View ref={attachInput} style={styles.webInputHost} accessibilityLabel={dateFieldControlAccessibilityLabel(label, value, required)} />
     </View>
   );
 }
@@ -111,7 +167,7 @@ function applyWebInputTheme(input: HTMLInputElement, colors: Record<ColorToken, 
     width: '100%',
     minHeight: '48px',
     borderRadius: '16px',
-    border: `1px solid ${colors.border}`,
+    border: `1px solid ${colors.controlBorder}`,
     backgroundColor: colors.card,
     padding: '12px 14px',
     fontSize: '14px',
@@ -123,24 +179,90 @@ function applyWebInputTheme(input: HTMLInputElement, colors: Record<ColorToken, 
   } as Partial<CSSStyleDeclaration>);
 }
 
-function IosDateField({ label, value, onChange, minimumDate, maximumDate }: DateFieldProps) {
+function IosDateField({ label, value, onChange, minimumDate, maximumDate, required = false }: DateFieldProps) {
   const theme = useTheme();
-  const pickerValue = useMemo(
-    () => (value ? parseDate(value) : new Date()),
-    [value],
+  const [emptyPickerVisible, setEmptyPickerVisible] = useState(false);
+
+  const referenceDate = useMemo(
+    () => defaultPickerReferenceDate(minimumDate, maximumDate),
+    [maximumDate, minimumDate],
   );
+
+  const pickerValue = useMemo(
+    () => (value ? parseDate(value) : referenceDate),
+    [referenceDate, value],
+  );
+
+  const handlePickerChange = useCallback(
+    (event: DateTimePickerEvent, date?: Date) => {
+      if (!shouldCommitPickerChange(event, date)) {
+        if (!value) {
+          setEmptyPickerVisible(false);
+        }
+        return;
+      }
+
+      const iso = toIsoDate(date);
+      if (iso !== value) {
+        onChange(iso);
+      }
+      if (!value) {
+        setEmptyPickerVisible(false);
+      }
+    },
+    [onChange, value],
+  );
+
+  if (!value) {
+    return (
+      <View style={styles.wrap}>
+        <DateFieldLabel label={label} required={required} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={dateFieldControlAccessibilityLabel(label, value, required)}
+          onPress={() => setEmptyPickerVisible(true)}
+          style={({ pressed }) => [
+            styles.button,
+            {
+              backgroundColor: theme.colors.card,
+              borderColor: theme.colors.controlBorder,
+            },
+            pressed && styles.pressed,
+          ]}>
+          <AppText
+            variant="bodySmall"
+            color="mutedForeground"
+            style={{ fontFamily: theme.fontFamilies.sans }}>
+            {formatDisplayDate(value)}
+          </AppText>
+          <Feather name="calendar" size={18} color={theme.colors.mutedForeground} />
+        </Pressable>
+        {emptyPickerVisible ? (
+          <DateTimePicker
+            value={pickerValue}
+            mode="date"
+            display="spinner"
+            minimumDate={minimumDate}
+            maximumDate={maximumDate}
+            accentColor={theme.colors.primary}
+            themeVariant="light"
+            onChange={handlePickerChange}
+          />
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.wrap}>
-      <AppText variant="bodySmall" style={styles.label}>
-        {label}
-      </AppText>
+      <DateFieldLabel label={label} required={required} />
       <View
+        accessibilityLabel={dateFieldControlAccessibilityLabel(label, value, required)}
         style={[
           styles.iosPickerShell,
           {
             backgroundColor: theme.colors.card,
-            borderColor: theme.colors.border,
+            borderColor: theme.colors.controlBorder,
           },
         ]}>
         <DateTimePicker
@@ -151,7 +273,7 @@ function IosDateField({ label, value, onChange, minimumDate, maximumDate }: Date
           maximumDate={maximumDate}
           accentColor={theme.colors.primary}
           themeVariant="light"
-          onValueChange={(_event, date) => onChange(toIsoDate(date))}
+          onChange={handlePickerChange}
           style={styles.iosCompactPicker}
         />
       </View>
@@ -159,12 +281,17 @@ function IosDateField({ label, value, onChange, minimumDate, maximumDate }: Date
   );
 }
 
-function AndroidDateField({ label, value, onChange, minimumDate, maximumDate }: DateFieldProps) {
+function AndroidDateField({ label, value, onChange, minimumDate, maximumDate, required = false }: DateFieldProps) {
   const theme = useTheme();
 
+  const referenceDate = useMemo(
+    () => defaultPickerReferenceDate(minimumDate, maximumDate),
+    [maximumDate, minimumDate],
+  );
+
   const pickerValue = useMemo(
-    () => (value ? parseDate(value) : new Date()),
-    [value],
+    () => (value ? parseDate(value) : referenceDate),
+    [referenceDate, value],
   );
 
   const openPicker = useCallback(() => {
@@ -173,26 +300,30 @@ function AndroidDateField({ label, value, onChange, minimumDate, maximumDate }: 
       mode: 'date',
       minimumDate,
       maximumDate,
-      onValueChange: (_event, date) => {
-        onChange(toIsoDate(date));
+      onChange: (event, date) => {
+        if (!shouldCommitPickerChange(event, date)) {
+          return;
+        }
+        const iso = toIsoDate(date);
+        if (iso !== value) {
+          onChange(iso);
+        }
       },
     });
-  }, [maximumDate, minimumDate, onChange, pickerValue]);
+  }, [maximumDate, minimumDate, onChange, pickerValue, value]);
 
   return (
     <View style={styles.wrap}>
-      <AppText variant="bodySmall" style={styles.label}>
-        {label}
-      </AppText>
+      <DateFieldLabel label={label} required={required} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${formatDisplayDate(value)}`}
+        accessibilityLabel={dateFieldControlAccessibilityLabel(label, value, required)}
         onPress={openPicker}
         style={({ pressed }) => [
           styles.button,
           {
             backgroundColor: theme.colors.card,
-            borderColor: theme.colors.border,
+            borderColor: theme.colors.controlBorder,
           },
           pressed && styles.pressed,
         ]}>

@@ -1,6 +1,21 @@
 import type { TripDetailsSection } from '@/features/trip-edit/utils/trip-details-navigation';
 import type { Bag } from '@/domain/bag';
-import { getDestinationCountryLabel, getDestinationLabel } from '@/domain/destination';
+import {
+  getDestinationCountryLabel,
+  getDestinationLabel,
+  normalizeDestinationForPersist,
+} from '@/domain/destination';
+import {
+  validateEditTripDateRange,
+  validateEditTripSharedDetailsDates,
+} from '@/domain/edit-trip-date-validation';
+import {
+  EDIT_TRIP_DESTINATION_REQUIRED_MESSAGE,
+  EDIT_TRIP_TRIP_CONTEXT_REQUIRED_MESSAGE,
+  isEditTripDestinationLabelValid,
+  isEditTripTripContextValid,
+} from '@/domain/edit-trip-shared-details-validation';
+import { tripNameEditState } from '@/domain/trip-name-ownership';
 import type { PackingProfile } from '@/domain/packing-profile';
 import {
   formatPackingListProfileName,
@@ -15,10 +30,10 @@ import {
 } from '@/domain/trip-edit';
 import { tripToTripDraft } from '@/domain/trip-to-draft';
 import type { Trip } from '@/domain/trip';
-import { getTripName } from '@/domain/trip-name';
 
 export type TripEditFormState = {
   name: string;
+  isTripNameUserEdited: boolean;
   draft: TripDraft;
 };
 
@@ -33,9 +48,12 @@ export type EditTripTravellerRow = {
 export type EditTripReturnTo = 'overview' | 'pack';
 
 export function createEditFormStateFromTrip(trip: Trip): TripEditFormState {
+  const nameState = tripNameEditState(trip);
+  const draft = tripToTripDraft(trip);
   return {
-    name: getTripName(trip),
-    draft: tripToTripDraft(trip),
+    name: nameState.customName,
+    isTripNameUserEdited: nameState.isTripNameUserEdited,
+    draft,
   };
 }
 
@@ -68,14 +86,26 @@ export function buildSharedDetailsPatch(
   trip: Trip,
 ): TripSharedDetailsUserEdit {
   const patch: TripSharedDetailsUserEdit = {};
-  const trimmedName = form.name.trim();
+  const baseline = tripNameEditState(trip);
+  const nextCustomName = form.isTripNameUserEdited ? form.name.trim() : '';
+  const nextIsUserEdited = form.isTripNameUserEdited && nextCustomName.length > 0;
 
-  if (trimmedName !== getTripName(trip)) {
-    patch.name = trimmedName;
+  if (nextIsUserEdited !== baseline.isTripNameUserEdited) {
+    patch.isTripNameUserEdited = nextIsUserEdited;
   }
 
-  if (!destinationEqual(form.draft.destination, trip.destination)) {
-    patch.destination = { ...form.draft.destination };
+  if (nextIsUserEdited) {
+    if (nextCustomName !== baseline.customName) {
+      patch.name = nextCustomName;
+    }
+  } else if (baseline.isTripNameUserEdited || baseline.customName) {
+    patch.isTripNameUserEdited = false;
+    patch.name = '';
+  }
+
+  const normalizedDraftDestination = normalizeDestinationForPersist(form.draft.destination);
+  if (!destinationEqual(normalizedDraftDestination, trip.destination)) {
+    patch.destination = normalizedDraftDestination;
   }
 
   if (form.draft.startDate !== trip.startDate) {
@@ -113,6 +143,128 @@ export function buildSharedDetailsPatch(
 
 export function hasStagedSharedChanges(form: TripEditFormState, trip: Trip): boolean {
   return Object.keys(buildSharedDetailsPatch(form, trip)).length > 0;
+}
+
+export function isEditDestinationSectionDateRangeValid(form: TripEditFormState): boolean {
+  return validateEditTripDateRange(form.draft.startDate, form.draft.endDate).ok;
+}
+
+export function isEditDestinationSectionLabelValid(form: TripEditFormState): boolean {
+  return isEditTripDestinationLabelValid(form.draft.destination);
+}
+
+export function getEditDestinationSectionLabelValidationMessage(
+  form: TripEditFormState,
+): string | null {
+  return isEditDestinationSectionLabelValid(form)
+    ? null
+    : EDIT_TRIP_DESTINATION_REQUIRED_MESSAGE;
+}
+
+export function isEditTripContextSectionValid(form: TripEditFormState): boolean {
+  return isEditTripTripContextValid(form.draft.tripContext);
+}
+
+export function getEditTripContextSectionValidationMessage(
+  form: TripEditFormState,
+): string | null {
+  return isEditTripContextSectionValid(form)
+    ? null
+    : EDIT_TRIP_TRIP_CONTEXT_REQUIRED_MESSAGE;
+}
+
+export type DestinationSectionSaveGate = {
+  sectionPatch: TripSharedDetailsUserEdit;
+  hasSectionChanges: boolean;
+  canPersist: boolean;
+};
+
+/**
+ * Destination section save eligibility — form dates and merged patch must agree.
+ * When either date changes, both dates are included in the patch so persistence matches the form.
+ */
+export function getDestinationSectionSaveGate(
+  form: TripEditFormState,
+  trip: Trip,
+): DestinationSectionSaveGate {
+  const sectionPatch = buildDestinationSectionPatchForSave(form, trip);
+  const hasSectionChanges = Object.keys(sectionPatch).length > 0;
+
+  if (!hasSectionChanges) {
+    return { sectionPatch, hasSectionChanges, canPersist: true };
+  }
+
+  const formDatesOk = isEditDestinationSectionDateRangeValid(form);
+  const mergedDatesOk = validateEditTripSharedDetailsDates(trip, sectionPatch).ok;
+  const destinationLabelOk = isEditDestinationSectionLabelValid(form);
+
+  return {
+    sectionPatch,
+    hasSectionChanges,
+    canPersist: formDatesOk && mergedDatesOk && destinationLabelOk,
+  };
+}
+
+export function buildDestinationSectionPatchForSave(
+  form: TripEditFormState,
+  trip: Trip,
+): TripSharedDetailsUserEdit {
+  const sectionPatch = pickSharedDetailsPatchForSection(
+    'destination',
+    buildSharedDetailsPatch(form, trip),
+  );
+
+  if (sectionPatch.startDate === undefined && sectionPatch.endDate === undefined) {
+    return sectionPatch;
+  }
+
+  return {
+    ...sectionPatch,
+    startDate: form.draft.startDate,
+    endDate: form.draft.endDate,
+  };
+}
+
+/** When the destination section has staged changes, dates must be valid before Save. */
+export function canSaveDestinationSectionEdit(
+  form: TripEditFormState,
+  trip: Trip,
+  hasSectionChanges: boolean,
+): boolean {
+  if (!hasSectionChanges) {
+    return true;
+  }
+
+  return getDestinationSectionSaveGate(form, trip).canPersist;
+}
+
+export function canSaveTripEditSection(
+  section: TripDetailsSection,
+  form: TripEditFormState,
+  trip: Trip,
+  hasSectionChanges: boolean,
+): boolean {
+  if (!hasSectionChanges) {
+    return true;
+  }
+
+  if (section === 'destination') {
+    if (!isEditDestinationSectionDateRangeValid(form)) {
+      return false;
+    }
+
+    if (!isEditDestinationSectionLabelValid(form)) {
+      return false;
+    }
+
+    return getDestinationSectionSaveGate(form, trip).canPersist;
+  }
+
+  if (section === 'trip-context') {
+    return isEditTripContextSectionValid(form);
+  }
+
+  return true;
 }
 
 export function resolveEditTripPrimaryFooterAction(hasStagedSharedChanges: boolean): 'save' | 'done' {
@@ -164,12 +316,12 @@ export function isProfileAlreadyOnTrip(trip: Trip, profile: Pick<PackingProfile,
   return tripHasPackingProfile(trip, profile);
 }
 
-export function buildPostSaveNotice(changes: TripPackingRelevantChanges): string | null {
-  if (!hasTripPackingRelevantChanges(changes)) {
-    return 'Trip details updated.';
-  }
+export const TRIP_EDIT_PACKING_NOTICE_TITLE = 'Trip updated';
+export const TRIP_EDIT_PACKING_NOTICE_BODY =
+  "Your packing lists haven't changed. They may need updating to match your new trip details.";
 
-  return 'Trip details updated. Your existing packing lists were kept.';
+export function shouldStageTripEditPackingNotice(changes: TripPackingRelevantChanges): boolean {
+  return hasTripPackingRelevantChanges(changes);
 }
 
 export function shouldDiscardStagedEdits(hasChanges: boolean, confirmedDiscard: boolean): boolean {
@@ -193,7 +345,7 @@ export function availableSavedProfilesForTrip(
 }
 
 const SECTION_PATCH_KEYS: Record<TripDetailsSection, (keyof TripSharedDetailsUserEdit)[]> = {
-  destination: ['name', 'destination', 'startDate', 'endDate'],
+  destination: ['name', 'destination', 'startDate', 'endDate', 'isTripNameUserEdited'],
   'trip-context': ['tripContext'],
   accommodation: ['accommodation', 'laundry'],
   'packing-for': [],
